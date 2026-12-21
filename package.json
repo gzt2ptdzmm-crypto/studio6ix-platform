@@ -1,0 +1,45 @@
+{
+  "name": "studio",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "start": "next start -H 0.0.0.0",
+    "migrate": "node scripts/migrate.mjs",
+    "cloud": "node scripts/cloud-preview.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.94.0",
+    "luxon": "^3.7.2",
+    "next": "^16.5.3",
+    "nodemailer": "^10.6.10",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}

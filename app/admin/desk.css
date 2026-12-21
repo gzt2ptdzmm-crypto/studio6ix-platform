@@ -1,0 +1,124 @@
+.desk {
+  max-width: 1200px;
+  padding: 28px 5vw 100px;
+  margin: auto;
+}
+.signin {
+  max-width: 590px;
+  padding-top: 14vh;
+}
+.bar,
+.tabs,
+.spread {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.bar a {
+  margin-right: auto;
+}
+.tabs button,
+.desk .row button:not(.gold, .outline) {
+  text-transform: capitalize;
+  padding: 10px 0;
+}
+.desk .current,
+.appointment b,
+.calendar strong {
+  color: var(--gold);
+}
+.desk .gold {
+  padding: 0 16px;
+  height: 43px;
+  font-size: 10px;
+}
+.notice {
+  position: sticky;
+  top: 12px;
+  background: #eddbb7;
+  color: #151410;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  z-index: 2;
+  border-radius: 5px;
+}
+.spread {
+  gap: 12px;
+  align-items: center;
+}
+.spread > label,
+.spread > div {
+  flex: 1;
+  min-width: 105px;
+}
+.spread input,
+.spread select {
+  padding: 9px;
+  font-size: 14px;
+}
+.desk .row input,
+.desk .row select {
+  max-width: 300px;
+}
+.desk .row {
+  margin-bottom: 22px;
+}
+.desk details {
+  overflow-wrap: anywhere;
+}
+.appointment b {
+  margin-left: 12px;
+  text-transform: capitalize;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar button {
+  min-height: 95px;
+  padding: 8px;
+  flex-direction: column;
+  background: #161616;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.calendar b {
+  text-align: center;
+}
+.calendar button:hover {
+  background: #242424;
+}
+@media (max-width: 750px) {
+  .calendar small {
+    display: none;
+  }
+  .calendar button {
+    padding: 7px 0;
+    font-size: 11px;
+    min-height: 65px;
+  }
+  .bar,
+  .tabs {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .spread > label,
+  .spread > div {
+    flex: 1 0 43%;
+    max-width: 100%;
+  }
+  .spread > strong {
+    flex-basis: 100%;
+  }
+  .desk .gold {
+    padding: 0 10px;
+  }
+  .bar img {
+    width: 54px;
+  }
+}

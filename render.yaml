@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: studio6ix-staging
+    runtime: node
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: DATABASE_URL
+        fromDatabase:
+          name: studio6ix-staging-db
+          property: connectionString
+      - key: SITE_URL
+        sync: false
+      - key: SIGNING_KEY
+        generateValue: true
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: ALLOW_LOCAL
+        value: "false"
+databases:
+  - name: studio6ix-staging-db
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []

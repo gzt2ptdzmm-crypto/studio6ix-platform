@@ -1,0 +1,101 @@
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+import os,sys,re
+from time import time
+folder=Path(os.getenv('EVIDENCE','../scratch'))
+base='http://localhost:3200'
+def shot(label):
+ page.screenshot(path=str(folder/(label+'.png')))
+def click(label):
+ page.get_by_role('button',name=label,exact=True).first.click()
+def sign_in():
+ page.goto(base+'/admin')
+ page.get_by_label('Owner password').fill(os.environ['OWNER_PASSWORD'])
+ click('Sign in')
+ expect(page.get_by_role('heading',name='Calendar')).to_be_visible()
+def pick():
+ page.locator('.dates button').nth(3).click()
+ page.locator('.grid button:enabled').first.click()
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl'])
+ page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+ page.set_default_timeout(15000)
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ if 'restart' in sys.argv:
+  page.goto((folder/'private-url').read_text())
+  expect(page.locator('dialog')).to_contain_text('Browser Appointment')
+  print('PASS Management link reopened after restart')
+  click('Reschedule')
+  pick()
+  click('Confirm new time')
+  expect(page.locator('dialog')).to_contain_text('Rescheduled')
+  click('Cancel booking')
+  click('Yes, cancel booking')
+  expect(page.locator('dialog h3')).to_have_text('Cancelled')
+  print('PASS Customer rescheduling and cancellation')
+  sign_in()
+  click('Appointments')
+  expect(page.locator('summary').filter(has_text='Browser Appointment').first).to_contain_text('cancelled')
+  click('New appointment')
+  click_service=page.locator('dialog .line').nth(2)
+  click_service.click()
+  pick()
+  page.get_by_label('Full name').fill('Manual Entry')
+  page.get_by_label('Phone',exact=True).fill('+14165550119')
+  click('Review appointment')
+  click('Confirm booking')
+  expect(page.locator('dialog')).to_contain_text('Booking confirmed')
+  click('Close')
+  expect(page.locator('summary').filter(has_text='Manual Entry').first).to_be_visible()
+  print('PASS Manual appointment visible in dashboard')
+  for tab in ['Customers','Availability','Services','Barbers','Portfolio','Studio','Notifications','Calendar']:
+   click(tab)
+   expect(page.locator('h3')).to_have_text(tab)
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),tab
+  for m in ['week','month','day']:click(m)
+  click('Sign out')
+  expect(page.get_by_label('Owner password')).to_be_visible()
+  print('PASS Mobile dashboard tabs and calendars, sign out')
+ else:
+  page.goto(base)
+  click('Book now')
+  page.locator('dialog .line').first.click()
+  pick()
+  page.get_by_label('Full name').fill('Browser Appointment')
+  page.get_by_label('Email',exact=True).fill('browser@example.test')
+  click('Review appointment')
+  shot('review')
+  click('Confirm booking')
+  expect(page.locator('dialog')).to_contain_text('Booking confirmed')
+  expect(page.locator('dialog strong')).to_have_text(re.compile('6X-[A-Z0-9]+'))
+  shot('confirmed')
+  print('PASS Mobile booking with WebGL disabled')
+  (folder/'private-url').write_text(page.url)
+  page.reload()
+  expect(page.locator('dialog')).to_contain_text('Browser Appointment')
+  click('Close')
+  print('PASS Refresh opens saved appointment')
+  for target in ['studio','services','work','contact','home']:
+   click('Menu')
+   page.locator('nav a[href="#'+target+'"]').click()
+   page.wait_for_url('**/#'+target)
+   page.wait_for_timeout(150)
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  print('PASS Mobile navigation')
+  page.set_viewport_size({'width':1280,'height':800})
+  sign_in()
+  click('Appointments')
+  item=page.locator('details').filter(has_text='Browser Appointment').first
+  item.locator('summary').click()
+  page.once('dialog',lambda dialog:dialog.accept())
+  click('Accept')
+  expect(item).to_contain_text('accepted')
+  shot('dashboard')
+  with page.expect_download() as dl:
+   page.get_by_text('Export CSV').click()
+  assert 'Browser Appointment' in dl.value.path().read_text()
+  print('PASS Owner sees booking, accepts and exports CSV')
+ assert not errors,errors
+ print('PASS No uncaught browser exceptions')
+ browser.close()
