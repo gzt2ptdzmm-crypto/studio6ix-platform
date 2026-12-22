@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Music2 } from "lucide-react";
-import { defaultPlaylist, spotifyPlaylistId } from "./music";
+import {
+  musicStation,
+  musicStationNames,
+  stationPlaylistId,
+  type MusicStation,
+} from "./music";
 
 type SpotifyController = {
   play: () => void;
@@ -56,6 +61,18 @@ function savedOff() {
     return false;
   }
 }
+function savedStation(): MusicStation {
+  try {
+    return musicStation(localStorage.getItem("studio6ix-music-station"));
+  } catch {
+    return "punjabi";
+  }
+}
+function rememberStation(station: MusicStation) {
+  try {
+    localStorage.setItem("studio6ix-music-station", station);
+  } catch {}
+}
 function rememberOff(off: boolean) {
   try {
     localStorage.setItem("studio6ix-music", off ? "off" : "on");
@@ -69,6 +86,7 @@ export default function SpotifyPlayer({
   playlist?: string;
   ready: boolean;
 }) {
+  const [station, setStation] = useState<MusicStation>("punjabi");
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [status, setStatus] = useState<
@@ -76,10 +94,13 @@ export default function SpotifyPlayer({
   >("loading");
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<SpotifyController | null>(null);
-  const id = spotifyPlaylistId(playlist) ?? defaultPlaylist;
+  const id = stationPlaylistId(station, playlist);
+  const name = musicStationNames[station];
 
   useEffect(() => {
-    if (ready && !savedOff()) setLoaded(true);
+    if (!ready) return;
+    setStation(savedStation());
+    if (!savedOff()) setLoaded(true);
   }, [ready]);
   useEffect(() => {
     if (!loaded || !host.current) return;
@@ -141,7 +162,7 @@ export default function SpotifyPlayer({
               playerReady = true;
               element
                 .querySelector("iframe")
-                ?.setAttribute("title", "Punjabi music playlist on Spotify");
+                ?.setAttribute("title", `${name} playlist on Spotify`);
               setStatus("ready");
               // Spotify and the browser may reject sound until the visitor taps Play.
               try {
@@ -181,7 +202,7 @@ export default function SpotifyPlayer({
       controller.current = null;
       element.replaceChildren();
     };
-  }, [loaded, id]);
+  }, [loaded, id, name]);
 
   const start = () => {
     rememberOff(false);
@@ -194,6 +215,20 @@ export default function SpotifyPlayer({
       controller.current?.play();
     } catch {}
     // Keep the native player visible if a phone still needs a direct touch.
+    setExpanded(true);
+  };
+  const chooseStation = (next: MusicStation) => {
+    rememberStation(next);
+    rememberOff(false);
+    if (next !== station) {
+      setStatus("loading");
+      setStation(next);
+    } else {
+      try {
+        controller.current?.play();
+      } catch {}
+    }
+    setLoaded(true);
     setExpanded(true);
   };
   const stop = () => {
@@ -212,9 +247,7 @@ export default function SpotifyPlayer({
         aria-controls="studio-player"
       >
         <Music2 size={19} aria-hidden="true" />{" "}
-        {status === "playing"
-          ? "Punjabi music · Playing"
-          : "Play Punjabi music"}
+        {status === "playing" ? `${name} · Playing` : `Play music · ${name}`}
       </button>
       {loaded && (
         <>
@@ -223,15 +256,40 @@ export default function SpotifyPlayer({
           </button>
           <div id="studio-player" className="music-player" hidden={!expanded}>
             <div className="music-player-heading">
-              <strong>Punjabi playlist</strong>
+              <strong>Studio 6IX radio</strong>
               <button type="button" onClick={() => setExpanded(false)}>
                 Minimize
               </button>
             </div>
+            <div
+              className="music-stations"
+              role="group"
+              aria-label="Choose music playlist"
+            >
+              <button
+                type="button"
+                aria-pressed={station === "punjabi"}
+                onClick={() => chooseStation("punjabi")}
+              >
+                Punjabi
+              </button>
+              <button
+                type="button"
+                aria-pressed={station === "hindi"}
+                onClick={() => chooseStation("hindi")}
+              >
+                Old Hindi classics
+              </button>
+            </div>
+            <p className="music-station-description">
+              {station === "punjabi"
+                ? "Punjab's energy, fresh cuts and good vibes."
+                : "Kishore, Rafi, Mukesh and Lata — the old neighbourhood barbershop sound."}
+            </p>
             <div ref={host} hidden={status === "fallback"} />
             {status === "fallback" && (
               <iframe
-                title="Punjabi music playlist on Spotify"
+                title={`${name} playlist on Spotify`}
                 src={`https://open.spotify.com/embed/playlist/${id}`}
                 allow="autoplay; encrypted-media; picture-in-picture"
                 referrerPolicy="strict-origin-when-cross-origin"
