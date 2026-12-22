@@ -258,13 +258,15 @@ export default function Desk() {
           <strong>Owner dashboard</strong>
         </div>
         <button className="gold" onClick={() => book({})}>
-          New appointment
+          {process.env.NEXT_PUBLIC_STAGING === "true" ? "New test appointment" : "New appointment"}
         </button>
         <button onClick={() => send("logout", {})}>Sign out</button>
       </div>
       {process.env.NEXT_PUBLIC_STAGING === "true" && (
         <div className="desk-preview-note" role="note">
-          Test calendar only · Real appointments remain in Booksy Biz.
+          Test calendar only · Real appointments, client notifications and revenue are in Booksy Biz.
+          <br />
+          <a href="https://booksy.com/pro" target="_blank" rel="noopener noreferrer" className="textlink">Open live Booksy calendar ↗</a>
         </div>
       )}
       <div className="tabs" aria-label="Dashboard sections">

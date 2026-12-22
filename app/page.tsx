@@ -12,14 +12,16 @@ import {
   Maximize2,
 } from "lucide-react";
 import SpotifyPlayer from "./SpotifyPlayer";
+import {
+  isPreview as isStaging,
+  nativeBookingEnabled,
+  booksyUrl as studioBooksy,
+} from "./booking-mode";
 import Booking, { Options } from "./Booking";
 import { api, Data, Row, Modal, policy, privacy } from "./shared";
 const studioAddress = "403 Dougall Ave, Caledon, ON";
 const studioMap =
   "https://maps.app.goo.gl/NpzZf3TqSD6YLSvX6?g_st=com.openai.chat.ShareExtension";
-const studioBooksy =
-  "https://booksy.com/en-ca/23783_studio-6ix_barbershop_869734_caledon";
-const isStaging = process.env.NEXT_PUBLIC_STAGING === "true";
 const World = dynamic(() => import("./World"), { ssr: false });
 const chapters = [
   "home",
@@ -152,7 +154,7 @@ export default function Home() {
     const manage = () => {
       if (location.hash.startsWith("#manage="))
         book({ token: location.hash.slice(8) });
-      else if (location.pathname === "/book") book({});
+      else if (location.pathname === "/book" && nativeBookingEnabled) book({});
     };
     manage();
     sync();
@@ -194,11 +196,15 @@ export default function Home() {
       {nav[i]}
     </a>
   );
-  const cta = (
+  const cta = nativeBookingEnabled ? (
     <button className="gold" onClick={() => open()}>
       {isStaging ? "Try a test booking" : "Book an appointment"}{" "}
       <ArrowUpRight size={20} />
     </button>
+  ) : (
+    <a className="gold" href={studioBooksy}>
+      Book an appointment <ArrowUpRight size={20} />
+    </a>
   );
   return (
     <main className={"scene s" + active}>
@@ -218,9 +224,15 @@ export default function Home() {
           <img className="mark" src="/mark-ink.svg" alt="Studio 6IX" />
         </a>
         <nav className={menu ? "open" : ""}>{[0, 1, 2, 4, 6].map(link)}</nav>
-        <button className="gold top" onClick={() => open()}>
-          {isStaging ? "Test booking" : "Book now"} <ArrowUpRight size={17} />
-        </button>
+        {nativeBookingEnabled ? (
+          <button className="gold top" onClick={() => open()}>
+            {isStaging ? "Test booking" : "Book now"} <ArrowUpRight size={17} />
+          </button>
+        ) : (
+          <a className="gold top" href={studioBooksy}>
+            Book now <ArrowUpRight size={17} />
+          </a>
+        )}
         <button
           aria-label="Menu"
           aria-expanded={menu}
@@ -278,40 +290,57 @@ export default function Home() {
       <section id="services">
         <div className="content">
           <div className="kicker">
-            {isStaging
+            {nativeBookingEnabled && isStaging
               ? "Demo prices · not the shop’s live menu"
               : "Services & pricing · CAD"}
           </div>
           <h2>
             The menu<em>.</em>
           </h2>
-          {failed && (
-            <p>
-              Couldn’t load services.{" "}
-              <button onClick={() => location.reload()}>Retry</button>
-            </p>
-          )}
-          <div className="menuList">
-            {data?.services.map((s) => (
-              <div
-                className={"line " + (s.tool === tool ? "chosen" : "")}
-                onMouseEnter={() => select(s.tool)}
-                key={s.id}
-              >
-                <button
-                  onFocus={() => select(s.tool)}
-                  onClick={() => select(s.tool)}
-                >
-                  {s.name}
-                  <small>{s.minutes} min</small>
-                </button>
-                <strong>${s.price}</strong>
-                <button aria-label={"Book " + s.name} onClick={() => open(s)}>
-                  Book <ArrowUpRight size={16} />
-                </button>
+          {!nativeBookingEnabled ? (
+            <div>
+              <p>
+                Find the current service menu, prices, barbers and available
+                times on the shop’s official Booksy page.
+              </p>
+              <a className="textlink" href={studioBooksy}>
+                View real services & pricing <ArrowUpRight size={18} />
+              </a>
+            </div>
+          ) : (
+            <>
+              {failed && (
+                <p>
+                  Couldn’t load services.{" "}
+                  <button onClick={() => location.reload()}>Retry</button>
+                </p>
+              )}
+              <div className="menuList">
+                {data?.services.map((s) => (
+                  <div
+                    className={"line " + (s.tool === tool ? "chosen" : "")}
+                    onMouseEnter={() => select(s.tool)}
+                    key={s.id}
+                  >
+                    <button
+                      onFocus={() => select(s.tool)}
+                      onClick={() => select(s.tool)}
+                    >
+                      {s.name}
+                      <small>{s.minutes} min</small>
+                    </button>
+                    <strong>${s.price}</strong>
+                    <button
+                      aria-label={"Book " + s.name}
+                      onClick={() => open(s)}
+                    >
+                      Book <ArrowUpRight size={16} />
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          )}
         </div>
       </section>
       <section id="craft">
@@ -369,8 +398,9 @@ export default function Home() {
             is waiting<em>.</em>
           </h2>
           <p>
-            Pick a service and an available time. If your plans change, use the
-            private link on your confirmation to reschedule or cancel.
+            {nativeBookingEnabled
+              ? "Pick a service and an available time. If your plans change, use the private link on your confirmation to reschedule or cancel."
+              : "Choose a service, barber and time in the live Studio 6IX Booksy calendar. Booksy handles your confirmation, reminders and any changes to your appointment."}
           </p>
           {cta}
         </div>
@@ -409,27 +439,40 @@ export default function Home() {
         </div>
         <div>
           <div className="kicker">Frequently asked questions</div>
-          {Object.entries({
-            "What are the studio hours?":
-              data?.hours
-                .map(
-                  (h) =>
-                    ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
-                      h.day
-                    ] +
-                    " " +
-                    h.opens.slice(0, 5) +
-                    " – " +
-                    h.closes.slice(0, 5),
-                )
-                .join(" · ") +
-              " (Toronto time). Check booking for live openings.",
-            "How do I reserve my chair?":
-              "Choose a service and an available time. Enter your name and either your phone or email. Review your details and confirm to get a booking reference.",
-            "How do I change my appointment?": policy,
-            "Booking and cancellation policy": p.policy || policy,
-            "Privacy policy": p.privacy || privacy,
-          }).map(([q, v]) => (
+          {Object.entries(
+            nativeBookingEnabled
+              ? {
+                  "What are the studio hours?":
+                    data?.hours
+                      .map(
+                        (h) =>
+                          ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
+                            h.day
+                          ] +
+                          " " +
+                          h.opens.slice(0, 5) +
+                          " – " +
+                          h.closes.slice(0, 5),
+                      )
+                      .join(" · ") +
+                    " (Toronto time). Check booking for live openings.",
+                  "How do I reserve my chair?":
+                    "Choose a service and an available time. Enter your name and either your phone or email. Review your details and confirm to get a booking reference.",
+                  "How do I change my appointment?": policy,
+                  "Booking and cancellation policy": p.policy || policy,
+                  "Privacy policy": p.privacy || privacy,
+                }
+              : {
+                  "What are the studio hours?":
+                    "Check the official Booksy page for current availability and contact the studio if you have questions.",
+                  "How do I reserve my chair?":
+                    "Use Book now to choose a service and time in Booksy, enter your contact details and confirm. Booksy manages your booking notifications.",
+                  "How do I change my appointment?":
+                    "Use Booksy to reschedule or cancel your existing appointment.",
+                  "Privacy policy":
+                    "Bookings are handled by Booksy. Review their privacy notice before sharing your details.",
+                },
+          ).map(([q, v]) => (
             <details key={q}>
               <summary>{q}</summary>
               <p>{v}</p>
