@@ -270,6 +270,8 @@ export default function Desk() {
           Website management and portfolio settings only · Real appointments and
           revenue are not synchronized from Booksy Biz. Keep Booksy as the only
           booking calendar.
+          <br />
+          <a href="https://booksy.com/pro" target="_blank" rel="noopener noreferrer" className="textlink">Open live Booksy calendar ↗</a>
         </div>
       )}
       {process.env.NEXT_PUBLIC_STAGING === "true" && (

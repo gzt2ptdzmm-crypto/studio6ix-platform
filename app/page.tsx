@@ -290,7 +290,7 @@ export default function Home() {
       <section id="services">
         <div className="content">
           <div className="kicker">
-            {isStaging
+            {nativeBookingEnabled && isStaging
               ? "Demo prices · not the shop’s live menu"
               : "Services & pricing · CAD"}
           </div>
@@ -306,6 +306,13 @@ export default function Home() {
               <a className="textlink" href={studioBooksy}>
                 View real services & pricing <ArrowUpRight size={18} />
               </a>
+              <div className="tool-picker" aria-label="Explore the barber tools">
+                {([{value:0,label:"Trimmer"},{value:2,label:"Ustra"},{value:3,label:"Scissors"}]).map(({value,label}) => (
+                  <button key={value} type="button" aria-pressed={tool === value} onClick={() => select(value)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <>
@@ -400,7 +407,7 @@ export default function Home() {
           <p>
             {nativeBookingEnabled
               ? "Pick a service and an available time. If your plans change, use the private link on your confirmation to reschedule or cancel."
-              : "Book directly through the existing Studio 6IX Booksy calendar. Manage changes and cancellations there."}
+              : "Choose a service, barber and time in the live Studio 6IX Booksy calendar. Booksy handles your confirmation, reminders and any changes to your appointment."}
           </p>
           {cta}
         </div>
@@ -466,11 +473,10 @@ export default function Home() {
                   "What are the studio hours?":
                     "Check the official Booksy page for current availability and contact the studio if you have questions.",
                   "How do I reserve my chair?":
-                    "Use Book now to choose a service and a time in Booksy.",
+                    "Use Book now to choose a service and time in Booksy, enter your contact details and confirm. Booksy manages your booking notifications.",
                   "How do I change my appointment?":
                     "Use Booksy to reschedule or cancel your existing appointment.",
                   "Privacy policy":
-                    p.privacy ||
                     "Bookings are handled by Booksy. Review their privacy notice before sharing your details.",
                 },
           ).map(([q, v]) => (

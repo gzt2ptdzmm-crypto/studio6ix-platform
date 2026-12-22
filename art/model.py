@@ -13,6 +13,16 @@ dark=mat('Gunmetal',(.075,.071,.065),.9,.26)
 rubber=mat('Rubber',(.004,.004,.004),0,.68)
 thread=mat('Stitch',(.27,.173,.084),0,.5)
 grip=mat('Grip',(.02,.019,.018),.19,.54)
+# Physically differentiated grooming-tool finishes.
+polished=mat('Polished stainless',(.79,.78,.75),1,.115)
+satin=mat('Brushed stainless',(.55,.56,.58),.92,.29)
+edge=mat('Reflective edge',(.92,.92,.90),1,.075)
+toolBlack=mat('Textured polymer',(.018,.017,.016),.08,.37)
+softGrip=mat('Soft-touch grip',(.011,.011,.012),.03,.72)
+shell=mat('Satin dark alloy',(.045,.049,.054),.78,.255)
+screw=mat('Fastener',(.34,.35,.36),.94,.23)
+indicator=mat('Status indicator',(.13,.44,.24),.15,.2)
+
 def root(name,pos=(0,0,0),rot=(0,0,0),parent=None):
  o=b.data.objects.new(name,None);b.context.collection.objects.link(o);o.location=pos;o.rotation_euler=rot;o.parent=parent;return o
 chair=root('Chair')
@@ -80,12 +90,12 @@ def insignia(pos,scale):
  b.ops.import_curve.svg(filepath=__import__('os').path.abspath('public/mark.svg'))
  for o in set(b.context.scene.objects)-old:
   o.data.materials.clear()
-  o.data.resolution_u=5
+  o.data.resolution_u=8
   o.data.extrude=.0007
   o.data.bevel_depth=.00011
   o.data.bevel_resolution=1
   o.scale=(scale,scale,scale)
-  o.location=(pos[0]-.088*scale,pos[1]-.0425*scale,pos[2])
+  o.location=(pos[0]-.09525*scale,pos[1]-.02343*scale,pos[2])
   finish(o,gold)
 insignia((0,.174,.095),.86)
 for s in [-1,1]:
@@ -123,40 +133,103 @@ box((0,-.634,.148),(.583,.247,.024),black,.011)
 for j in range(12):box((0,-.74+j*.019,.164),(.553,.012,.009),grip,.004)
 box((0,-.755,.156),(.624,.03,.052),chrome,.013)
 for x in [-.235,.235]:cyl((x,-.771,.156),.011,.008,gold,X)
-# workstation tools, local XY faces camera after export (+Z in Blender)
+# Workstation tools: rounded contoured metal stock, layered materials and
+# appropriate small visual details. Existing articulation names/pivots retained.
+def profile(points,z,t,m,r=.001):
+ n=len(points)
+ verts=[(x,y,z-t*.5) for x,y in points]+[(x,y,z+t*.5) for x,y in points]
+ faces=[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
+ faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
+ mesh=b.data.meshes.new('Contour');mesh.from_pydata(verts,[],faces);mesh.update()
+ o=b.data.objects.new('Machined contour',mesh);b.context.collection.objects.link(o)
+ return finish(o,m,min(r,t*.45))
+def screwhead(pos,r=.003,m=screw):
+ x,y,z=pos
+ cyl(pos,r,.0026,m,n=32,bevel=.0005)
+ box((x,y,z+.0014),(r*1.48,.00065,.0004),dark,.00015)
+def ellipse_points(cx,cy,rx,ry,z,n=64):
+ return [(cx+rx*cos(i*2*pi/n),cy+ry*sin(i*2*pi/n),z) for i in range(n)]
+# Cordless professional trimmer, broad steel T-head with recessed fasteners,
+# contoured matte body, inset metal face, thumb control, lever and charge port.
 group=root('Clipper');clip=group
-for y,w,h,t,z,m in [(0,.079,.194,.059,0,black),(.009,.08,.165,.026,.021,gold),(.007,.075,.155,.025,.025,dark),(.032,.068,.103,.021,.032,black),(-.068,.08,.045,.024,.018,gold)]:
- box((0,y,z),(w,h,t),m,min(.018,t*.48))
-for i in range(10):box((0,-.054+i*.004,.039),(.061,.002,.003),gold,.001)
-insignia((0,.042,.0432),.22)
-box((0,.1,0),(.082,.037,.028),dark,.005)
-box((0,.117,.014),(.09,.028,.009),chrome,.002)
-for i in range(25):box((-.043+i*.0036,.135,.014),(.0021,.019,.006),chrome,.0007)
-cyl((-.042,.072,.009),.012,.018,gold,Y)
-box((-.05,.045,.009),(.009,.06,.009),gold,.004,(.13,0,0))
-for x in [-.027,.027]:cyl((x,.113,.021),.004,.005,black)
+outline=[(-.027,-.098),(.027,-.098),(.036,-.081),(.041,-.044),(.04,.035),(.033,.071),(.028,.092),(-.028,.092),(-.033,.071),(-.04,.035),(-.041,-.044),(-.036,-.081)]
+profile(outline,0,.059,toolBlack,.012)
+panel=[(-.026,-.079),(.026,-.079),(.033,-.049),(.032,.034),(.026,.071),(-.026,.071),(-.032,.034),(-.033,-.049)]
+profile(panel,.026,.014,shell,.006)
+profile([(-.024,-.066),(.024,-.066),(.03,-.04),(.027,.027),(.02,.05),(-.02,.05),(-.027,.027),(-.03,-.04)],.034,.006,satin,.0025)
+for side in [-1,1]:
+ x=side*.034
+ box((x,-.021,.027),(.014,.093,.014),softGrip,.006)
+ for j in range(13):
+  box((side*.041,-.061+j*.007,.012),(.002,.004,.025),grip,.0007)
+ # subtle casing separation line
+ tube([(side*.028,-.085,.025),(side*.038,-.044,.025),(side*.037,.036,.025),(side*.027,.081,.025)],.0006,satin)
+# Control slider, indicator window and bottom charging contact.
+box((0,-.023,.039),(.024,.035,.004),toolBlack,.002)
+box((0,-.017,.043),(.017,.017,.005),rubber,.002)
+for j in range(3):box((0,-.022+j*.004,.046),(.013,.001,.001),satin,.0003)
+box((0,-.053,.041),(.018,.006,.002),dark,.0009)
+for j in range(3):box((-.005+j*.005,-.053,.0427),(.003,.002,.001),indicator,.0003)
+box((0,-.096,.001),(.027,.005,.011),dark,.002)
+for x in [-.006,.006]:box((x,-.099,.001),(.004,.002,.006),gold,.0007)
+insignia((0,.037,.039),.25)
+# Machined head assembly, broad fixed teeth and animated inner cutter.
+profile([(-.028,.077),(.028,.077),(.039,.101),(.041,.12),(-.041,.12),(-.039,.101)],.004,.024,shell,.004)
+box((0,.105,.016),(.086,.031,.013),satin,.0024)
+box((0,.12,.023),(.09,.014,.005),polished,.0015)
+for i in range(29):
+ x=-.0434+i*.0031
+ profile([(x-.00115,.12),(x+.00115,.12),(x+.00095,.137),(x-.00095,.137)],.0205,.004,polished,.0005)
+for x in [-.026,.026]:screwhead((x,.101,.024),.004)
+cyl((-.041,.068,.003),.009,.014,satin,Y,n=40)
+box((-.046,.044,.008),(.011,.056,.009),satin,.004,(.10,0,0))
 group=root('Cutter',parent=clip)
-for i in range(22):box((-.041+i*.0039,.129,.019),(.0026,.02,.005),gold,.0008)
+for i in range(26):
+ x=-.039+i*.00312
+ profile([(x-.00115,.119),(x+.00115,.119),(x+.00105,.132),(x-.00105,.132)],.024,.0025,edge,.0004)
+# Traditional barber straight razor / shavette. Curved black scales, metal
+# spacers, a rounded heel, polished face and small pivot cap.
 group=root('Razor');razor=group
-for z in [-.007,.007]:
- box((-.062,0,z),(.153,.031,.009),black,.004)
- box((-.067,.009,z),(.133,.002,.01),gold,.0008)
-for x in [-.126,0]:cyl((x,0,0),.006,.028,gold)
-logo((-.067,-.002,.012),.013)
+scale_outline=[(-.145,-.006),(-.142,-.013),(-.128,-.018),(-.082,-.020),(-.037,-.014),(.003,-.009),(.008,-.004),(.006,.007),(-.006,.013),(-.045,.017),(-.092,.018),(-.129,.013),(-.142,.006)]
+for z in [-.008,.008]:
+ profile(scale_outline,z,.009,toolBlack,.0036)
+ inset=[(-.135,-.005),(-.123,-.012),(-.081,-.014),(-.039,-.009),(-.009,-.005),(-.004,.006),(-.042,.011),(-.088,.012),(-.125,.009)]
+ profile(inset,z+(0.004 if z>0 else -.004),.002,shell,.0008)
+ tube([(-.135,-.006,z),(-.12,-.015,z),(-.082,-.017,z),(-.036,-.011,z),(-.006,-.006,z)],.00065,satin)
+for x in [-.129,0]:
+ cyl((x,0,0),.0056,.026,satin,n=48,bevel=.0012)
+ screwhead((x,0,.0145),.0038,polished)
+insignia((-.068,0,.014),.47)
 group=root('Blade',parent=razor)
-box((.065,0,0),(.154,.014,.006),chrome,.002)
-box((.089,-.009,0),(.108,.03,.004),chrome,.002)
-box((.089,-.023,.002),(.107,.003,.001),gold,.0003)
-for i in range(12):box((.006+i*.002,0,.003),(.001,.012,.001),dark,.0004)
+blade_outline=[(-.013,.006),(.023,.009),(.036,.014),(.121,.014),(.135,.011),(.139,.004),(.136,-.019),(.124,-.026),(.036,-.027),(.019,-.021),(.004,-.008),(-.013,-.006)]
+profile(blade_outline,0,.0055,satin,.0016)
+profile([(.035,.010),(.122,.010),(.132,.007),(.133,-.016),(.122,-.023),(.037,-.024)],.003,.0018,polished,.0005)
+profile([(.036,-.023),(.123,-.023),(.133,-.018),(.132,-.022),(.126,-.027),(.035,-.029)],.0006,.0011,edge,.00025)
+for i in range(7):box((.009+i*.003,-.0005,.004),(.0009,.012,.0007),dark,.00025)
+cyl((0,0,.004),.0045,.0025,satin,n=32,bevel=.0005)
+# Offset professional hair shears. Sculpted stainless rings, elongated
+# tapered visible blade faces and bevel highlights, pivot screw, finger rest.
 sc=root('Scissors')
-for s in [-1,1]:
- group=root('ShearA' if s==1 else 'ShearB',rot=(0,0,s*.18),parent=sc)
- tube([(-.082+.018*cos(i*pi/24),.013*sin(i*pi/24),s*.002) for i in range(48)],.0035,gold,True)
- tube([(-.066,0,s*.002),(-.047,-s*.004,s*.002),(0,0,s*.002)],.004,chrome)
- box((.049,0,s*.002),(.109,.009,.003),chrome,.001)
- box((.05,s*.004,s*.003),(.105,.002,.001),dark,.0003)
- if s>0:tube([(-.095,.009,0),(-.114,.014,0),(-.12,.021,0)],.0027,gold)
-cyl((0,0,0),.007,.014,gold)
+for side in [-1,1]:
+ group=root('ShearA' if side==1 else 'ShearB',rot=(0,0,side*.18),parent=sc)
+ z=side*.0027
+ ring_x=-.089 if side==1 else -.077
+ ring_y=-side*.020
+ rx=.0205 if side==1 else .018
+ ry=.0155 if side==1 else .0135
+ tube(ellipse_points(ring_x,ring_y,rx,ry,z),.0039,polished,True)
+ tube(ellipse_points(ring_x,ring_y,rx-.0041,ry-.0039,z),.0013,rubber,True)
+ # Rounded handle tang merges into the pivot with slightly offset geometry.
+ profile([(ring_x+rx-.003,ring_y-.003),(-.047,-side*.012),(-.022,-side*.007),(-.006,-side*.005),(.009,-side*.004),(.009,side*.007),(-.014,side*.005),(-.04,-side*.004),(ring_x+rx-.001,ring_y+.004)],z,.0075,polished,.0017)
+ profile([(-.008,-side*.005),(0,-side*.007),(.026,-side*.0063),(.066,-side*.0032),(.111,0),(.107,side*.0035),(.068,side*.009),(.024,side*.012),(.007,side*.010),(-.008,side*.006)],z,.0055,satin,.00115)
+ profile([(.009,-side*.0052),(.026,-side*.0057),(.066,-side*.0031),(.111,0),(.082,side*.0013),(.042,side*.0018),(.012,side*.0012)],z+side*.003,.001,edge,.0003)
+ if side>0:
+  tube([(-.105,-.029,z),(-.118,-.036,z),(-.126,-.044,z),(-.123,-.050,z)],.0031,polished)
+  cyl((-.044,-.009,z-.005),.0035,.004,rubber,n=28)
+ cyl((0,0,z+side*.004),.008,.0025,satin,n=44,bevel=.0005)
+ if side>0:screwhead((0,0,z+.007),.0056,polished)
+group=sc
+cyl((0,0,0),.006,.014,screw,n=44,bevel=.0007)
 group=root('Comb')
 box((0,0,0),(.22,.014,.006),black,.003)
 for i in range(48):box((-.105+i*.00442,-.019,0),(.0025,.037,.004),dark,.001)
