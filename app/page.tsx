@@ -41,43 +41,51 @@ const nav = [
   "Contact",
 ];
 function Sound({ playlist }: { playlist?: string }) {
-  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const id = spotifyPlaylistId(playlist) ?? defaultPlaylist;
   return (
-    <>
+    <aside className="music-dock" aria-label="Music">
       <button
         className="sound"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
+        onClick={() => {
+          setLoaded(true);
+          setExpanded(!expanded);
+        }}
+        aria-expanded={expanded}
+        aria-controls="studio-player"
       >
         <Music2 size={19} aria-hidden="true" /> Punjabi playlist
       </button>
-      {open && (
-        <Modal close={() => setOpen(false)}>
-          <article className="music-player">
-            <div className="kicker">Studio playlist</div>
-            <h3>Punjabi music</h3>
-            <p>Pick a track below, or open the full playlist in Spotify.</p>
-            <iframe
-              title="Punjabi music playlist on Spotify"
-              src={`https://open.spotify.com/embed/playlist/${id}`}
-              allow="encrypted-media; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-              width="100%"
-              height="352"
-            />
-            <a
-              className="textlink"
-              href={`https://open.spotify.com/playlist/${id}`}
-              target="_blank"
-              rel="noopener noreferrer"
+      {loaded && (
+        <div id="studio-player" className="music-player" hidden={!expanded}>
+          <div className="music-player-heading">
+            <strong>Punjabi playlist</strong>
+            <button type="button" onClick={() => setExpanded(false)}>
+              Minimize
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoaded(false);
+                setExpanded(false);
+              }}
             >
-              Open in Spotify <ArrowUpRight size={15} />
-            </a>
-          </article>
-        </Modal>
+              Stop music
+            </button>
+          </div>
+          <iframe
+            title="Punjabi music playlist on Spotify"
+            src={`https://open.spotify.com/embed/playlist/${id}`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            width="100%"
+            height="352"
+          />
+          <p>Tap Play to start. Minimize to keep listening while you browse.</p>
+        </div>
       )}
-    </>
+    </aside>
   );
 }
 function Portfolio({ works }: { works: Row[] }) {
@@ -278,8 +286,13 @@ export default function Home() {
             <MapPin strokeWidth={1.7} size={16} /> {shopLocality}
             {isStaging && " · Preview"}
           </div>
-          <h1>
-            STUDIO <em>6IX</em>
+          <h1 className="hero-wordmark">
+            <img
+              src="/mark-ink.svg"
+              alt="Studio 6IX"
+              width={682}
+              height={166}
+            />
           </h1>
           <p className="hero-description">
             Find us on Dougall Avenue. See available appointments, services and
@@ -476,11 +489,7 @@ export default function Home() {
           </a>
         </div>
       </footer>
-      {active < 6 && (
-        <aside className="music-dock">
-          <Sound playlist={p.playlist} />
-        </aside>
-      )}
+      <Sound playlist={p.playlist} />
       {booking && (
         <Booking
           options={booking}

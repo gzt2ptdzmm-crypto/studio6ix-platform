@@ -974,3 +974,66 @@ blockquote {
     font-size: 14px;
   }
 }
+
+header .mark {
+  width: clamp(125px, 13vw, 200px);
+}
+.hero-wordmark {
+  width: min(55vw, 680px);
+  line-height: 0;
+  margin-block: 2vh;
+}
+.hero-wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.music-dock {
+  z-index: 6;
+  width: max-content;
+  padding: 0;
+  left: var(--side);
+}
+.music-player {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: min(380px, calc(100vw - var(--side) * 2));
+  max-height: min(510px, 75dvh);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbf7f0;
+  box-shadow: 0 10px 32px #33271926;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.music-player-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.music-player-heading button {
+  min-height: 36px;
+  text-decoration: underline;
+}
+.music-player p {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+@media (max-width: 759px) {
+  header .mark {
+    width: clamp(108px, 31vw, 145px);
+  }
+  .hero-wordmark {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+  .music-dock {
+    bottom: max(3svh, env(safe-area-inset-bottom));
+  }
+}
