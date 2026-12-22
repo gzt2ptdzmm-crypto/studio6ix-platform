@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   MapPin,
   Menu,
   X,
@@ -16,6 +15,12 @@ import {
 import { defaultPlaylist, spotifyPlaylistId } from "./music";
 import Booking, { Options } from "./Booking";
 import { api, Data, Row, Modal, policy, privacy } from "./shared";
+const studioAddress = "403 Dougall Ave, Caledon, ON";
+const studioMap =
+  "https://maps.app.goo.gl/NpzZf3TqSD6YLSvX6?g_st=com.openai.chat.ShareExtension";
+const studioBooksy =
+  "https://booksy.com/en-ca/23783_studio-6ix_barbershop_869734_caledon";
+const isStaging = process.env.NEXT_PUBLIC_STAGING === "true";
 const World = dynamic(() => import("./World"), { ssr: false });
 const chapters = [
   "home",
@@ -203,6 +208,13 @@ export default function Home() {
   }, []);
   const p = data?.profile || {};
   const contactEmail = p.email || "studio6barbershop@gmail.com";
+  const shopAddress = p.address || studioAddress;
+  const shopLocality = p.locality || "Caledon, Ontario";
+  const mapLink =
+    !p.address || p.address === studioAddress
+      ? studioMap
+      : "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(shopAddress);
   const social = p.instagram && (
     <a
       className="textlink"
@@ -225,7 +237,8 @@ export default function Home() {
   );
   const cta = (
     <button className="gold" onClick={() => open()}>
-      Book an appointment <ArrowUpRight size={20} />
+      {isStaging ? "Try a test booking" : "Book an appointment"}{" "}
+      <ArrowUpRight size={20} />
     </button>
   );
   return (
@@ -247,7 +260,7 @@ export default function Home() {
         </a>
         <nav className={menu ? "open" : ""}>{[0, 1, 2, 4, 6].map(link)}</nav>
         <button className="gold top" onClick={() => open()}>
-          Book now <ArrowUpRight size={17} />
+          {isStaging ? "Test booking" : "Book now"} <ArrowUpRight size={17} />
         </button>
         <button
           aria-label="Menu"
@@ -262,26 +275,22 @@ export default function Home() {
         <div className="hero">
           <div className="location">
             <span />
-            {p.locality ? (
-              <>
-                {" "}
-                <MapPin strokeWidth={1.7} size={16} /> {p.locality}
-              </>
-            ) : (
-              "Barbershop"
-            )}
-            {process.env.NEXT_PUBLIC_STAGING === "true" && " · Preview"}
+            <MapPin strokeWidth={1.7} size={16} /> {shopLocality}
+            {isStaging && " · Preview"}
           </div>
           <h1>
             STUDIO <em>6IX</em>
           </h1>
           <p className="hero-description">
-            Choose your cut, see available times, and book your chair online.
+            Find us on Dougall Avenue. See available appointments, services and
+            prices on Booksy.
           </p>
           <div className="actions">
-            {cta}
-            <a className="outline" href="#services">
-              Services & prices <ChevronDown size={17} />
+            <a className="gold" href={studioBooksy}>
+              Book on Booksy <ArrowUpRight size={19} />
+            </a>
+            <a className="outline" href={mapLink}>
+              Get directions <MapPin size={17} />
             </a>
           </div>
         </div>
@@ -304,7 +313,11 @@ export default function Home() {
       </section>
       <section id="services">
         <div className="content">
-          <div className="kicker">Services & pricing · CAD</div>
+          <div className="kicker">
+            {isStaging
+              ? "Demo prices · not the shop’s live menu"
+              : "Services & pricing · CAD"}
+          </div>
           <h2>
             The menu<em>.</em>
           </h2>
@@ -404,18 +417,13 @@ export default function Home() {
           <h2>
             Studio <em>6IX</em>
           </h2>
-          {(p.address || p.locality) && <p>{p.address || p.locality}</p>}
-          {p.address && (
-            <a
-              className="textlink"
-              href={
-                "https://www.google.com/maps/dir/?api=1&destination=" +
-                encodeURIComponent(p.address)
-              }
-            >
-              Get directions <ArrowUpRight size={16} />
-            </a>
-          )}
+          <p>{shopAddress}</p>
+          <a className="textlink" href={mapLink}>
+            View on Google Maps <ArrowUpRight size={16} />
+          </a>
+          <a className="textlink" href={studioBooksy}>
+            Real appointments on Booksy <ArrowUpRight size={16} />
+          </a>
           {p.phone && (
             <a className="textlink" href={"tel:" + p.phone}>
               {p.phone}
