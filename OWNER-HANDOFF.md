@@ -19,4 +19,4 @@ In the owner dashboard, confirm services, prices, durations, participating staff
 
 ## Music on the website
 
-Visitors can open Punjabi Playlist to pick tracks in the official Spotify player. It is off by default. Tap Play in Spotify, then Minimize to keep listening as you scroll. Stop music removes the player. In the Studio profile, replace the default selection with a public Spotify playlist curated for the shop. Preview the tracks for clean lyrics and confirm the provider is appropriate for your website. The embed is not permission to play music on the shop premises.
+Visitors can open Punjabi Playlist to pick tracks in the official Spotify player. The player attempts to start when the home page loads. Browsers, notably Safari, and Spotify can require a direct Play tap or an account for full playback. Minimize keeps the player mounted; Stop music removes it and remembers the visitor’s preference. In the Studio profile, replace the default selection with a public Spotify playlist curated for the shop. Preview the tracks for clean lyrics and confirm the provider is appropriate for your website. The embed is not permission to play music on the shop premises.

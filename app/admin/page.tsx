@@ -3,6 +3,7 @@ import { useEffect, useState, FormEvent } from "react";
 import { DateTime } from "luxon";
 import Booking, { Options } from "../Booking";
 import { api, Data, Row, fmt, zone } from "../shared";
+import DeskOverview from "./DeskOverview";
 import "./desk.css";
 const tabs = [
   "Calendar",
@@ -131,20 +132,24 @@ export default function Desk() {
   if (!data || login)
     return (
       <main className="desk signin">
-        <img src="/mark-ink.svg" width={84} alt="Studio 6IX" />
-        <h3>Owner sign in</h3>
-        {msg}
-        {login && (
-          <form onSubmit={submit("login")}>
-            {field("password", "Owner password", undefined, "password", true)}
-            <button className="gold" disabled={busy}>
-              Sign in
-            </button>
-          </form>
-        )}
-        <a className="textlink" href="/">
-          Studio home
-        </a>
+        <div className="desk-signin-card">
+          <img src="/mark-ink.svg" width={84} alt="Studio 6IX" />
+          <div className="desk-eyebrow">Studio management</div>
+          <h3>Owner sign in</h3>
+          <p>Secure access to your studio calendar and settings.</p>
+          {msg}
+          {login && (
+            <form onSubmit={submit("login")}>
+              {field("password", "Owner password", undefined, "password", true)}
+              <button className="gold" disabled={busy}>
+                Sign in
+              </button>
+            </form>
+          )}
+          <a className="textlink" href="/">
+            Studio home
+          </a>
+        </div>
       </main>
     );
   const start = DateTime.fromISO(date, { zone }).startOf(mode),
@@ -152,6 +157,20 @@ export default function Desk() {
   const range = data.list.filter(
     (a) => Date.parse(a.starts) >= +start && Date.parse(a.starts) < +end,
   );
+  const weekStart = DateTime.fromISO(date, { zone }).startOf("week");
+  const activityDays = Array.from({ length: 7 }, (_, index) => {
+    const day = weekStart.plus({ days: index });
+    const key = day.toISODate() || "";
+    return {
+      label: day.toFormat("ccc d"),
+      date: key,
+      count: data.list.filter(
+        (a) =>
+          ["confirmed", "accepted", "completed"].includes(a.status) &&
+          fmt(a.starts, "key") === key,
+      ).length,
+    };
+  });
   const history = data.list.filter(
     (a) =>
       [a.name, a.email, a.phone, a.ref]
@@ -231,18 +250,28 @@ export default function Desk() {
   return (
     <main className="desk">
       <div className="bar">
-        <a href="/">
+        <a href="/" className="desk-brand">
           <img src="/mark-ink.svg" width={68} alt="Studio 6IX" />
         </a>
+        <div className="desk-bar-title">
+          <span>Studio 6IX</span>
+          <strong>Owner dashboard</strong>
+        </div>
         <button className="gold" onClick={() => book({})}>
           New appointment
         </button>
         <button onClick={() => send("logout", {})}>Sign out</button>
       </div>
-      <div className="tabs">
+      {process.env.NEXT_PUBLIC_STAGING === "true" && (
+        <div className="desk-preview-note" role="note">
+          Test calendar only · Real appointments remain in Booksy Biz.
+        </div>
+      )}
+      <div className="tabs" aria-label="Dashboard sections">
         {tabs.map((x, i) => (
           <button
             className={i === tab ? "current" : ""}
+            aria-pressed={i === tab}
             key={i}
             onClick={() => {
               section(i);
@@ -283,20 +312,22 @@ export default function Desk() {
             />
             <button onClick={() => choose(end.toISODate()!)}>→</button>
           </div>
-          <p>
-            Completed revenue{" "}
-            <strong>
-              $
-              {range.reduce(
-                (sum, a) => sum + (a.status === "completed" ? a.price : 0),
-                0,
-              )}{" "}
-              CAD
-            </strong>{" "}
-            · {range.filter((a) => a.status === "cancelled").length}{" "}
-            cancellations · {range.filter((a) => a.status === "no-show").length}{" "}
-            no-shows
-          </p>
+          <DeskOverview
+            count={range.length}
+            revenue={range.reduce(
+              (sum, a) =>
+                sum + (a.status === "completed" ? Number(a.price) || 0 : 0),
+              0,
+            )}
+            cancelled={range.filter((a) => a.status === "cancelled").length}
+            noShows={range.filter((a) => a.status === "no-show").length}
+            days={activityDays}
+            selectedDate={date}
+            onDay={(key) => {
+              choose(key);
+              view("day");
+            }}
+          />
           {mode !== "day" ? (
             <div className="calendar">
               {days.map((d) => (

@@ -10,9 +10,8 @@ import {
   X,
   Camera as Instagram,
   Maximize2,
-  Music2,
 } from "lucide-react";
-import { defaultPlaylist, spotifyPlaylistId } from "./music";
+import SpotifyPlayer from "./SpotifyPlayer";
 import Booking, { Options } from "./Booking";
 import { api, Data, Row, Modal, policy, privacy } from "./shared";
 const studioAddress = "403 Dougall Ave, Caledon, ON";
@@ -40,54 +39,6 @@ const nav = [
   "Booking",
   "Contact",
 ];
-function Sound({ playlist }: { playlist?: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const id = spotifyPlaylistId(playlist) ?? defaultPlaylist;
-  return (
-    <aside className="music-dock" aria-label="Music">
-      <button
-        className="sound"
-        onClick={() => {
-          setLoaded(true);
-          setExpanded(!expanded);
-        }}
-        aria-expanded={expanded}
-        aria-controls="studio-player"
-      >
-        <Music2 size={19} aria-hidden="true" /> Punjabi playlist
-      </button>
-      {loaded && (
-        <div id="studio-player" className="music-player" hidden={!expanded}>
-          <div className="music-player-heading">
-            <strong>Punjabi playlist</strong>
-            <button type="button" onClick={() => setExpanded(false)}>
-              Minimize
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setLoaded(false);
-                setExpanded(false);
-              }}
-            >
-              Stop music
-            </button>
-          </div>
-          <iframe
-            title="Punjabi music playlist on Spotify"
-            src={`https://open.spotify.com/embed/playlist/${id}`}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-            width="100%"
-            height="352"
-          />
-          <p>Tap Play to start. Minimize to keep listening while you browse.</p>
-        </div>
-      )}
-    </aside>
-  );
-}
 function Portfolio({ works }: { works: Row[] }) {
   const [index, set] = useState(-1),
     [pos, split] = useState(50);
@@ -489,7 +440,7 @@ export default function Home() {
           </a>
         </div>
       </footer>
-      <Sound playlist={p.playlist} />
+      <SpotifyPlayer playlist={p.playlist} ready={Boolean(data) || failed} />
       {booking && (
         <Booking
           options={booking}

@@ -1037,3 +1037,25 @@ header .mark {
     bottom: max(3svh, env(safe-area-inset-bottom));
   }
 }
+
+.music-dock {
+  gap: 7px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - var(--side) * 2);
+}
+.music-dock .music-stop {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 10px;
+  background: #fbf6ed;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.music-player iframe {
+  max-width: 100%;
+}
+.music-player .textlink {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}

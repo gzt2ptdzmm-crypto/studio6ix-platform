@@ -122,3 +122,243 @@
     width: 54px;
   }
 }
+
+.desk {
+  max-width: 1320px;
+  min-height: 100svh;
+  padding-top: 30px;
+}
+.desk .bar {
+  border: 1px solid #dcd1c1;
+  background: #fcf8f0;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow:
+    0 8px 0 #ddcfc0,
+    0 16px 28px #4b38251a;
+  margin-bottom: 22px;
+}
+.desk .bar .desk-brand {
+  margin: 0;
+}
+.desk-brand img {
+  width: clamp(92px, 11vw, 158px);
+}
+.desk-bar-title {
+  margin-right: auto;
+  display: grid;
+  gap: 2px;
+}
+.desk-bar-title span,
+.desk-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #775635;
+  font-weight: 800;
+}
+.desk-bar-title strong {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.desk-preview-note {
+  padding: 10px 13px;
+  border-left: 3px solid #94704b;
+  color: #60482e;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.desk .tabs {
+  background: #e9dfd1;
+  border: 1px solid #ded1bf;
+  padding: 7px;
+  border-radius: 14px;
+  gap: 5px;
+}
+.desk .tabs button {
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+.desk .tabs button.current {
+  background: #fffaf2;
+  box-shadow: 0 3px 0 #d4c4af;
+  color: #51371f;
+}
+.desk h3 {
+  font-size: clamp(31px, 4vw, 50px);
+  margin: 29px 0 20px;
+}
+.desk-signin-card {
+  background: #fbf7f0;
+  padding: clamp(20px, 5vw, 44px);
+  border: 1px solid #dfd1bf;
+  border-radius: 22px;
+  box-shadow:
+    0 12px 0 #dfd1bf,
+    0 26px 58px #3b2c2220;
+}
+.desk-signin-card > img {
+  width: 200px;
+  max-width: 100%;
+}
+.desk-signin-card .desk-eyebrow {
+  margin-top: 24px;
+}
+.desk-signin-card h3 {
+  margin-top: 12px;
+}
+.desk-overview {
+  margin: 20px 0 32px;
+}
+.desk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.desk-stat {
+  padding: 18px;
+  border: 1px solid #e2d5c4;
+  background: linear-gradient(145deg, #fffdf8, #f2e8da);
+  border-radius: 14px;
+  box-shadow:
+    0 5px 0 #d9c9b6,
+    0 12px 23px #513c2410;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.desk-stat span {
+  color: #6f553b;
+  font-size: 12px;
+  font-weight: 800;
+}
+.desk-stat strong {
+  font-size: clamp(20px, 3.1vw, 36px);
+  overflow-wrap: anywhere;
+}
+.desk-stat small {
+  color: #66594c;
+  font-size: 11px;
+}
+.desk-week {
+  background: #fbf7ef;
+  border: 1px solid #dbcfbf;
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 0 #e4d7c7;
+}
+.desk-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desk-chart-heading p {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.desk-chip {
+  padding: 7px 9px;
+  color: #5e432b;
+  border: 1px solid #ddcdb9;
+  border-radius: 99px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.desk-chart-canvas,
+.desk-chart-placeholder {
+  height: 205px;
+  width: 100%;
+}
+.desk-flat-chart {
+  height: 190px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 18px 8%;
+}
+.desk-flat-column {
+  height: 100%;
+  display: flex;
+  align-items: end;
+}
+.desk-flat-column div {
+  border-radius: 5px 5px 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #b39470, #8a6846);
+  box-shadow: 5px 0 #a17d59;
+}
+.desk-chart-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.desk-chart-days button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 0;
+  font-size: 11px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.desk-chart-days button:hover,
+.desk-chart-days button[aria-pressed="true"] {
+  background: #eadcca;
+  color: #54371f;
+}
+.desk-chart-days strong {
+  font-size: 16px;
+}
+.desk .calendar {
+  gap: 6px;
+}
+.desk .calendar button {
+  border: 1px solid #e4d9c9;
+  border-radius: 9px;
+}
+.desk .appointment {
+  padding: 0 14px;
+  border: 1px solid #e5d9c9;
+  border-radius: 8px;
+  background: #fbf8f1;
+}
+@media (max-width: 750px) {
+  .desk .bar {
+    padding: 12px;
+    gap: 9px;
+  }
+  .desk-bar-title strong {
+    font-size: 15px;
+  }
+  .desk-bar-title span {
+    font-size: 9px;
+  }
+  .desk .tabs button {
+    padding: 8px 9px;
+  }
+  .desk-stats {
+    gap: 7px;
+  }
+  .desk-stat {
+    padding: 9px;
+  }
+  .desk-stat span {
+    font-size: 10px;
+  }
+  .desk-stat small {
+    font-size: 9px;
+  }
+  .desk-week {
+    padding: 11px;
+  }
+  .desk-chart-days button {
+    font-size: 9px;
+  }
+  .desk-chart-canvas,
+  .desk-chart-placeholder {
+    height: 165px;
+  }
+}
