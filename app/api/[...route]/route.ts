@@ -8,6 +8,7 @@ import {
   validSession,
   Problem,
   env,
+  siteUrl,
   zone,
   check,
   clean,
@@ -159,7 +160,7 @@ export async function POST(req: NextRequest) {
       origin = req.headers.get("origin");
     check(
       origin &&
-        (origin === env.SITE_URL ||
+        (origin === siteUrl ||
           (env.ALLOW_LOCAL === "true" &&
             /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))),
       "Unrecognized origin.",

@@ -272,6 +272,7 @@ export default function Home() {
           <div className="location">
             <span />
             <MapPin strokeWidth={1.7} size={16} /> Caledon, Ontario
+            {process.env.NEXT_PUBLIC_STAGING === "true" && " · Preview"}
           </div>
           <h1>
             STUDIO <em>6IX</em>

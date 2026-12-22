@@ -1,4 +1,4 @@
-import { pool, env, zone, linkToken } from "./core";
+import { pool, env, zone, linkToken, siteUrl } from "./core";
 import nodemailer from "nodemailer";
 import { DateTime } from "luxon";
 async function send(j: any) {
@@ -14,7 +14,7 @@ async function send(j: any) {
       : (j.kind === "completed"
           ? "\nLeave a verified review "
           : "\nManage your appointment ") +
-        env.SITE_URL +
+        siteUrl +
         "/#manage=" +
         linkToken(j.ref));
   if (j.channel === "email") {

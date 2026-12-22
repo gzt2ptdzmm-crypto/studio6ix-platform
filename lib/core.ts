@@ -3,6 +3,10 @@ import { DateTime } from "luxon";
 import { createHmac, timingSafeEqual } from "node:crypto";
 export const env = process.env,
   zone = "America/Toronto";
+export const siteUrl = (env.SITE_URL || env.RENDER_EXTERNAL_URL || "").replace(
+  /\/$/,
+  "",
+);
 const shared = globalThis as typeof globalThis & { sixPool?: Pool };
 export const pool = (shared.sixPool ??= new Pool({
   connectionString: env.DATABASE_URL,

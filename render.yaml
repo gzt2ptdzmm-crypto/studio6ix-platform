@@ -3,7 +3,9 @@ services:
     name: studio6ix-staging
     runtime: node
     plan: free
-    autoDeployTrigger: off
+    branch: staging/interactive-studio
+    region: oregon
+    autoDeployTrigger: "off"
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run migrate && npm start
     healthCheckPath: /health
@@ -14,8 +16,8 @@ services:
         fromDatabase:
           name: studio6ix-staging-db
           property: connectionString
-      - key: SITE_URL
-        sync: false
+      - key: NEXT_PUBLIC_STAGING
+        value: "true"
       - key: SIGNING_KEY
         generateValue: true
       - key: OWNER_PASSWORD
@@ -25,5 +27,6 @@ services:
 databases:
   - name: studio6ix-staging-db
     plan: free
+    region: oregon
     postgresMajorVersion: "17"
     ipAllowList: []

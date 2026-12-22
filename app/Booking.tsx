@@ -24,6 +24,7 @@ export default function Booking({
     [step, go] = useState("Loading"),
     [copied, copy] = useState(false),
     [reload, retry] = useState(0);
+  const staging = process.env.NEXT_PUBLIC_STAGING === "true";
   const [reviewed, review] = useState(false);
   const id = useRef(""),
     active = useRef(false);
@@ -154,6 +155,12 @@ export default function Booking({
       }}
     >
       <div className="kicker">Studio 6IX &nbsp; / &nbsp; Caledon</div>
+      {staging && (
+        <p role="note" className="test-notice">
+          Test calendar · Use sample details only. This will not reserve a visit
+          at the studio.
+        </p>
+      )}
       <h3>
         {(
           {
@@ -163,7 +170,7 @@ export default function Booking({
             Time: "Choose a time",
             Details: "Your details",
             Review: "Review appointment",
-            Confirmed: "Booking confirmed",
+            Confirmed: staging ? "Test booking saved" : "Booking confirmed",
             Cancel: "Cancel appointment?",
             Loading: "Book your chair",
           } as Row

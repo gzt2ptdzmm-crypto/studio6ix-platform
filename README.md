@@ -1,6 +1,6 @@
 # Studio 6IX
 
-Private staging implementation based on gzt2ptdzmm-crypto/studio6ix-platform at 4440d02. The original Flask files are archived in legacy for comparison. Do not serve this directory. The original handler simply displayed submitted form fields, and its slot API returned fixed times. No customer database, dashboard, app_v2.py or nexus-studio-3d-engine checkout was in that repository. The live Render service and any external data remain unverified. This build uses Caledon from the current brief.
+Private staging implementation based on gzt2ptdzmm-crypto/studio6ix-platform at 4440d02. The original Flask files are archived in legacy for comparison. Do not serve this directory. The original handler simply displayed submitted form fields, and its slot API returned fixed times. No customer database, dashboard, app_v2.py or nexus-studio-3d-engine checkout was in that repository. The live Render Flask deployment was verified at 4440d02. Render listed no PostgreSQL instances in the connected workspace and no service environment keys. Any separately managed external data remains unverified. This build uses Caledon from the current brief.
 
 ## Start
 
@@ -31,7 +31,7 @@ The transaction also creates notification jobs. The customer receives a referenc
 
 Use render.yaml on an authorized branch with a new service and a new staging database. Verify eligibility and current free-tier limitations before provisioning. It requests free plans and disables continuous deployment. Free PostgreSQL databases can expire. A persistent production database with tested backups and a reliable notification worker are required for launch. No paid resource has been authorized or provisioned.
 
-Set the exact Render origin for SITE_URL, load secrets privately, restart and check /health. Keep ALLOW_LOCAL false. Confirm HTTPS, cookies, forwarded IP behavior, service hours and the full customer journey. Reconcile the production service, any other repositories and all existing data with the owner before cutover. Never point the staging migration or tests at production. If there is another schema, restore a backup into an isolated copy, map services, barbers, customers, statuses, times and consent, dry-run an import, reconcile counts and conflicts, then coordinate a write freeze and final delta. Retain the old service and database for rollback. Do not change DNS before owner approval.
+The staging Blueprint uses RENDER_EXTERNAL_URL by default and sets NEXT_PUBLIC_STAGING=true at build time for preview labels and search exclusion. For a custom domain set SITE_URL to the exact origin. Before production, switch NEXT_PUBLIC_STAGING to false, rebuild, load secrets privately, restart and check /health. Keep ALLOW_LOCAL false. Confirm HTTPS, cookies, forwarded IP behavior, service hours and the full customer journey. Reconcile the production service, any other repositories and all existing data with the owner before cutover. Never point the staging migration or tests at production. If there is another schema, restore a backup into an isolated copy, map services, barbers, customers, statuses, times and consent, dry-run an import, reconcile counts and conflicts, then coordinate a write freeze and final delta. Retain the old service and database for rollback. Do not change DNS before owner approval.
 
 ## Tests
 
