@@ -131,7 +131,7 @@ export default function Desk() {
   if (!data || login)
     return (
       <main className="desk signin">
-        <img src="/mark.svg" width={84} alt="Studio 6IX" />
+        <img src="/mark-ink.svg" width={84} alt="Studio 6IX" />
         <h3>Owner sign in</h3>
         {msg}
         {login && (
@@ -232,7 +232,7 @@ export default function Desk() {
     <main className="desk">
       <div className="bar">
         <a href="/">
-          <img src="/mark.svg" width={68} alt="Studio 6IX" />
+          <img src="/mark-ink.svg" width={68} alt="Studio 6IX" />
         </a>
         <button className="gold" onClick={() => book({})}>
           New appointment
@@ -498,6 +498,7 @@ export default function Desk() {
         <form onSubmit={submit("profile")}>
           {[
             "address",
+            "locality",
             "phone",
             "email",
             "instagram",
@@ -510,6 +511,7 @@ export default function Desk() {
                 f,
                 [
                   "Street address for directions",
+                  "City or locality shown on the website",
                   "Phone",
                   "Email",
                   "Instagram username",
@@ -518,11 +520,11 @@ export default function Desk() {
                   "Privacy policy",
                 ][i],
                 data.profile,
-                i > 4
+                i > 5
                   ? "textarea"
-                  : i === 2
+                  : i === 3
                     ? "email"
-                    : i === 4
+                    : i === 5
                       ? "url"
                       : "text",
               )}

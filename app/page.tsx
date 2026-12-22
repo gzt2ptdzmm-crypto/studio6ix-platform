@@ -252,7 +252,7 @@ export default function Home() {
           aria-label="Studio 6IX home"
           onClick={() => toggle(false)}
         >
-          <img className="mark" src="/mark.svg" alt="Studio 6IX" />
+          <img className="mark" src="/mark-ink.svg" alt="Studio 6IX" />
         </a>
         <nav className={menu ? "open" : ""}>{[0, 1, 2, 4, 6].map(link)}</nav>
         <button className="gold top" onClick={() => open()}>
@@ -271,7 +271,14 @@ export default function Home() {
         <div className="hero">
           <div className="location">
             <span />
-            <MapPin strokeWidth={1.7} size={16} /> Caledon, Ontario
+            {p.locality ? (
+              <>
+                {" "}
+                <MapPin strokeWidth={1.7} size={16} /> {p.locality}
+              </>
+            ) : (
+              "Barbershop"
+            )}
             {process.env.NEXT_PUBLIC_STAGING === "true" && " · Preview"}
           </div>
           <h1>
@@ -402,7 +409,7 @@ export default function Home() {
           <h2>
             Studio <em>6IX</em>
           </h2>
-          <p>{p.address || "Caledon, Ontario, Canada"}</p>
+          {(p.address || p.locality) && <p>{p.address || p.locality}</p>}
           {p.address && (
             <a
               className="textlink"

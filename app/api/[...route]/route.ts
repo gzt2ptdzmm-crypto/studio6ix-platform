@@ -381,6 +381,7 @@ export async function POST(req: NextRequest) {
               "email",
               "instagram",
               "address",
+              "locality",
               "reviews",
               "policy",
               "privacy",

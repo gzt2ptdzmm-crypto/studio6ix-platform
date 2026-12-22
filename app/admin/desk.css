@@ -83,7 +83,7 @@
   min-height: 95px;
   padding: 8px;
   flex-direction: column;
-  background: #161616;
+  background: #f6efe5;
   justify-content: flex-start;
   overflow-wrap: anywhere;
 }
@@ -91,7 +91,7 @@
   text-align: center;
 }
 .calendar button:hover {
-  background: #242424;
+  background: #e9dccb;
 }
 @media (max-width: 750px) {
   .calendar small {

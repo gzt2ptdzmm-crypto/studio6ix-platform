@@ -1,7 +1,7 @@
 :root {
-  color-scheme: dark;
-  --gold: #e3bf87;
-  --line: #ffffff30;
+  color-scheme: light;
+  --gold: #775635;
+  --line: #33271938;
   --side: 6.1vw;
   --bar: clamp(80px, 11.5vh, 112px);
 }
@@ -10,11 +10,11 @@
 }
 html {
   scroll-behavior: smooth;
-  background: #090909;
+  background: #f4efe7;
 }
 body {
   margin: 0;
-  color: #f7f5ef;
+  color: #24201c;
   font:
     500 15px "Manrope Variable",
     sans-serif;
@@ -97,23 +97,23 @@ em {
   isolation: isolate;
   z-index: 0;
   overflow: hidden;
-  background: #070604;
+  background: #e7ddd0;
 }
 .room {
   background:
     linear-gradient(
       90deg,
-      #070707d6 0%,
-      #09080793 36%,
-      #0b080325 68%,
-      #06050455
+      #f8f3ebef 0%,
+      #f4ede2d9 36%,
+      #f2e8da64 68%,
+      #ede4d685
     ),
     linear-gradient(
       0deg,
-      #050504e0 0%,
+      #eee4d6f5 0%,
       transparent 22%,
       transparent 75%,
-      #07050280
+      #f7efe690
     ),
     url(/interior.webp) center/cover;
   filter: saturate(0.65);
@@ -139,7 +139,7 @@ em {
 .s2 .room,
 .s3 .room,
 .s4 .room {
-  filter: brightness(0.4) blur(8px);
+  filter: brightness(1.08) saturate(0.48) blur(8px);
 }
 header,
 aside {
@@ -155,7 +155,7 @@ aside {
 header {
   height: var(--bar);
   top: 0;
-  background: linear-gradient(#0606068c, transparent);
+  background: linear-gradient(#fffaf2f2, transparent);
 }
 header:after {
   content: "";
@@ -164,7 +164,7 @@ header:after {
   left: var(--side);
   right: var(--side);
   height: 1px;
-  background: #fff2;
+  background: #40301f30;
 }
 .mark {
   display: block;
@@ -232,13 +232,13 @@ nav a.current:after {
   white-space: nowrap;
 }
 .gold {
-  background: linear-gradient(110deg, #f0d49f, #d6af73);
-  color: #141109;
+  background: linear-gradient(110deg, #755331, #624427);
+  color: #fffbf4;
   font-weight: 850;
 }
 .gold:hover {
-  color: #070707;
-  background: #f7d69e;
+  color: #ffffff;
+  background: #50351d;
 }
 .top {
   height: clamp(42px, 5.4vh, 52px);
@@ -246,13 +246,13 @@ nav a.current:after {
   padding: 0 23px;
 }
 .outline {
-  border: 1px solid #ffffff70;
-  background: #0909094f;
+  border: 1px solid #3b2e2078;
+  background: #fffaf18c;
 }
 .outline:hover,
 .circle:hover {
   border-color: var(--gold);
-  background: #e2b97e12;
+  background: #7a512b12;
 }
 .menu {
   display: none;
@@ -303,17 +303,17 @@ h1 {
   letter-spacing: -0.026em;
   white-space: nowrap;
   line-height: 1.08;
-  color: #f2f0eb;
+  color: #28221d;
 }
 h1 em,
 h2 em {
   color: transparent;
   background: linear-gradient(
     115deg,
-    #cc9f60,
-    #f9dfab 38%,
-    #e4bd7e 64%,
-    #ad7c3d
+    #765232,
+    #855f3b 38%,
+    #684727 64%,
+    #55391e
   );
   background-clip: text;
 }
@@ -354,7 +354,7 @@ aside > * {
   text-transform: uppercase;
   letter-spacing: inherit;
   gap: 14px;
-  color: #e2dfd7;
+  color: #41362c;
 }
 .sound span,
 .steps,
@@ -394,10 +394,10 @@ aside > * {
 .steps i {
   width: 54px;
   height: 1px;
-  background: #ffffff58;
+  background: #4e3a2958;
 }
 .steps small {
-  color: #ccc;
+  color: #51483e;
   font-size: 11px;
 }
 .circle {
@@ -405,7 +405,7 @@ aside > * {
   height: 42px;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid #ffffff57;
+  border: 1px solid #4e3a2957;
 }
 .content {
   width: min(510px, 44vw);
@@ -420,7 +420,7 @@ h2 {
 p {
   font-size: 16px;
   line-height: 1.8;
-  color: #c7c4be;
+  color: #463c33;
   margin: 14px 0 25px;
   overflow-wrap: anywhere;
 }
@@ -430,7 +430,7 @@ p {
   width: fit-content;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid #e2bf8c66;
+  border-bottom: 1px solid #7e593766;
 }
 .line {
   display: flex;
@@ -445,7 +445,7 @@ p {
 }
 .line small {
   font-size: 13px;
-  color: #c5bfb6;
+  color: #51463c;
   font-weight: 500;
   margin-left: auto;
 }
@@ -465,7 +465,7 @@ p {
   color: var(--gold);
 }
 .line strong {
-  color: white;
+  color: #28221d;
 }
 .gallery {
   display: grid;
@@ -493,7 +493,7 @@ p {
 footer {
   position: relative;
   padding: 18vh var(--side);
-  background: #0b0b0b;
+  background: #ebe2d6;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7vw;
@@ -503,7 +503,7 @@ footer .kicker {
   margin-bottom: 28px;
 }
 .s6 header {
-  background: #0b0b0b;
+  background: #ebe2d6;
 }
 details {
   border-bottom: 1px solid var(--line);
@@ -520,7 +520,7 @@ dialog {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #121211;
+  background: #fbf7f0;
   color: inherit;
   width: min(94vw, 530px);
   max-width: 96vw;
@@ -529,7 +529,7 @@ dialog {
   scrollbar-width: thin;
 }
 dialog::backdrop {
-  background: #030302c9;
+  background: #292119a8;
   backdrop-filter: blur(7px);
 }
 article {
@@ -571,7 +571,7 @@ dialog p {
 }
 .grid button:hover {
   background: var(--gold);
-  color: black;
+  color: #fffbf4;
 }
 .dates {
   max-height: 43vh;
@@ -579,7 +579,7 @@ dialog p {
 }
 label {
   display: block;
-  color: #d0cabb;
+  color: #4d4238;
   font-size: 13px;
   margin: 14px 0;
 }
@@ -591,7 +591,7 @@ select {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
-  background: #191919;
+  background: #fffcf7;
   margin-top: 6px;
   border-radius: 4px;
   font-size: 16px;
@@ -604,7 +604,7 @@ input[type="checkbox"] {
 }
 .alert,
 .alert button {
-  color: #ffb6a1;
+  color: #97291e;
 }
 .alert button {
   text-decoration: underline;
@@ -663,7 +663,7 @@ input[type="checkbox"] {
   }
   header {
     gap: 18px;
-    background: linear-gradient(#050505c9, transparent);
+    background: linear-gradient(#fffaf3f0, transparent);
   }
   header:after {
     left: 6vw;
@@ -688,7 +688,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     top: 100%;
-    background: #090908;
+    background: #faf4eb;
     width: 100%;
     padding: 28px 0;
     gap: 30px;
@@ -769,10 +769,10 @@ input[type="checkbox"] {
     background-image:
       linear-gradient(
         0deg,
-        #050505 0%,
-        #060504d9 32%,
+        #f3eadf 0%,
+        #f2e9dcf2 32%,
         transparent 62%,
-        #05050566
+        #f5ecde9c
       ),
       url(/interior.webp);
     background-position: 65% center;
@@ -780,7 +780,7 @@ input[type="checkbox"] {
   .content {
     width: 100%;
     max-height: 57svh;
-    text-shadow: 0 1px 5px black;
+    text-shadow: 0 1px 5px #fbf6ee;
   }
   h2 {
     font-size: clamp(42px, 12vw, 62px);
@@ -793,7 +793,7 @@ input[type="checkbox"] {
   }
   .s2 .content,
   .s4 .content {
-    background: #090807dc;
+    background: #faf4ebf5;
     padding: 14px;
     border-radius: 5px;
   }
@@ -853,8 +853,8 @@ input[type="checkbox"] {
   position: fixed;
   inset: 0;
   background:
-    linear-gradient(90deg, #060606f5, #060606d9 33%, transparent 67%),
-    linear-gradient(#060606a6, transparent 23%, transparent 83%, #060606ba);
+    linear-gradient(90deg, #f8f2e9f5, #f6eee2ee 33%, transparent 67%),
+    linear-gradient(#f8efe2c6, transparent 23%, transparent 83%, #f4eadde0);
   opacity: 0;
   transition: opacity 0.55s;
 }
@@ -882,7 +882,7 @@ input[type="checkbox"] {
     background-position: 50% 27%;
   }
   .world:after {
-    background: linear-gradient(#04040487, transparent 33%, #080808ef 62%);
+    background: linear-gradient(#faf2e7bb, transparent 33%, #f6ece0f6 62%);
   }
   .s1 .world:after,
   .s5 .world:after {
@@ -890,8 +890,8 @@ input[type="checkbox"] {
   }
   .s2 .content,
   .s4 .content {
-    background: transparent;
-    padding: 0;
+    background: #faf4ebed;
+    padding: 14px;
   }
 }
 @media (max-height: 660px) {

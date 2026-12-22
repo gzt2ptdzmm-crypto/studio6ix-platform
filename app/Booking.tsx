@@ -154,7 +154,9 @@ export default function Booking({
         if (!busy) close();
       }}
     >
-      <div className="kicker">Studio 6IX &nbsp; / &nbsp; Caledon</div>
+      <div className="kicker">
+        Studio 6IX{data?.profile?.locality && ` / ${data.profile.locality}`}
+      </div>
       {staging && (
         <p role="note" className="test-notice">
           Test calendar · Use sample details only. This will not reserve a visit

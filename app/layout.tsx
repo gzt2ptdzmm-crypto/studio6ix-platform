@@ -5,9 +5,9 @@ export const metadata = {
   ...(process.env.NEXT_PUBLIC_STAGING === "true"
     ? { robots: { index: false, follow: false } }
     : {}),
-  title: "STUDIO 6IX — Barber Studio in Caledon, Ontario",
+  title: "STUDIO 6IX — Barber Studio",
   description:
-    "Barbering, style and precision in Caledon, Ontario. Explore services and reserve your chair at Studio 6IX.",
+    "Barbering, style and precision. Explore services and reserve your chair at Studio 6IX.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -76,15 +76,15 @@ function Scene({ tool, ready }: Props) {
   }, []);
   useEffect(() => {
     scene.environment = env;
-    scene.environmentIntensity = 0.52;
+    scene.environmentIntensity = 0.73;
     const leather = materials.Leather as T.MeshStandardMaterial;
     nodes.Station.traverse((o) => {
       if (o instanceof T.Mesh && o.material.name === "Steel") {
         const mirror = o.material.clone();
-        mirror.color.set("#262021");
-        mirror.roughness = 0.32;
+        mirror.color.set("#77726d");
+        mirror.roughness = 0.41;
         mirror.name = "Mirror";
-        mirror.envMapIntensity = 0.16;
+        mirror.envMapIntensity = 0.36;
         o.material = mirror;
       }
     });
@@ -272,19 +272,19 @@ function Scene({ tool, ready }: Props) {
       <Beam />
       <Optics position={position} />
       <primitive object={rig} dispose={null} />
-      <hemisphereLight intensity={0.37} color="#fff8ed" groundColor="#bbaa9f" />
+      <hemisphereLight intensity={0.62} color="#fff9f1" groundColor="#cfc0ae" />
       <spotLight
         position={[-1, 3.24, -0.86]}
         ref={spot}
         angle={0.75}
         penumbra={0.74}
-        color="#ffe0b4"
+        color="#fff0df"
         castShadow={!mobile}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.005}
       />
-      <directionalLight position={[3, 4, 2]} color="#fff3e6" intensity={0.88} />
+      <directionalLight position={[3, 4, 2]} color="#fff9ef" intensity={1.15} />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]} receiveShadow>
         <planeGeometry args={[7, 5]} />
         <shadowMaterial opacity={0.58} />
@@ -301,8 +301,8 @@ function Scene({ tool, ready }: Props) {
         position={[0, 1, 0]}
         size={1.8}
         speed={0.16}
-        opacity={0.46}
-        color="#ffd189"
+        opacity={0.21}
+        color="#aa9174"
       />
     </>
   );
