@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 import Booking, { Options } from "../Booking";
 import { api, Data, Row, fmt, zone } from "../shared";
 import DeskOverview from "./DeskOverview";
+import { nativeBookingEnabled } from "../booking-mode";
 import "./desk.css";
 const tabs = [
   "Calendar",
@@ -257,11 +258,20 @@ export default function Desk() {
           <span>Studio 6IX</span>
           <strong>Owner dashboard</strong>
         </div>
-        <button className="gold" onClick={() => book({})}>
-          New appointment
-        </button>
+        {nativeBookingEnabled && (
+          <button className="gold" onClick={() => book({})}>
+            New appointment
+          </button>
+        )}
         <button onClick={() => send("logout", {})}>Sign out</button>
       </div>
+      {!nativeBookingEnabled && (
+        <div className="desk-preview-note" role="note">
+          Website management and portfolio settings only · Real appointments and
+          revenue are not synchronized from Booksy Biz. Keep Booksy as the only
+          booking calendar.
+        </div>
+      )}
       {process.env.NEXT_PUBLIC_STAGING === "true" && (
         <div className="desk-preview-note" role="note">
           Test calendar only · Real appointments remain in Booksy Biz.

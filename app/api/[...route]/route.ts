@@ -25,6 +25,11 @@ const json = (data: any, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
+const nativeEnabled = () =>
+  env.NEXT_PUBLIC_STAGING === "true" ||
+  env.ALLOW_LOCAL === "true" ||
+  (env.NATIVE_BOOKINGS_ENABLED === "true" &&
+    env.NEXT_PUBLIC_NATIVE_BOOKINGS === "true");
 const isOwner = (req: NextRequest) =>
   validSession(req.cookies.get("six_session")?.value);
 function fail(e: any) {
@@ -57,6 +62,11 @@ export async function GET(req: NextRequest) {
       });
     }
     if (path === "slots") {
+      check(
+        nativeEnabled(),
+        "Booksy is the live calendar. Book through Booksy.",
+        409,
+      );
       const params = req.nextUrl.searchParams;
       const ids = (
         await pool.query(
@@ -167,6 +177,12 @@ export async function POST(req: NextRequest) {
       "Unrecognized origin.",
       403,
     );
+    if (["book", "move", "slots"].includes(path))
+      check(
+        nativeEnabled(),
+        "Booksy is the live calendar. Book through Booksy.",
+        409,
+      );
     check(
       Number(req.headers.get("content-length")) <
         (owner && path === "upload" ? 12500000 : 16000),
@@ -258,6 +274,11 @@ export async function POST(req: NextRequest) {
       return json({ booking });
     }
     if (path === "slots") {
+      check(
+        nativeEnabled(),
+        "Booksy is the live calendar. Book through Booksy.",
+        409,
+      );
       if (b.token || b.ref) {
         const a = await appointment(pool, b, owner);
         return json({
@@ -282,6 +303,12 @@ export async function POST(req: NextRequest) {
       return json({ slots: await schedule(pool, b.barber, s.minutes) });
     }
     if (["book", "move", "status"].includes(path)) {
+      if (path !== "status")
+        check(
+          nativeEnabled(),
+          "Booksy is the live calendar. Book through Booksy.",
+          409,
+        );
       const result = await handleBooking(path, b, owner);
       after(() => deliver().catch(() => console.error("Queue unavailable")));
       const { fingerprint, request_id, ...booking } = result.booking;
