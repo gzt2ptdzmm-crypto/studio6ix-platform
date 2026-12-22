@@ -1,3 +1,4 @@
+import { spotifyPlaylistId } from "../../music";
 import { NextRequest, NextResponse, after } from "next/server";
 import sharp from "sharp";
 import { DateTime } from "luxon";
@@ -385,6 +386,7 @@ export async function POST(req: NextRequest) {
               "reviews",
               "policy",
               "privacy",
+              "playlist",
             ].map((key) => [key, clean(b[key], 2000)]),
           );
           check(
@@ -397,6 +399,10 @@ export async function POST(req: NextRequest) {
                 data.reviews,
               ),
             "Enter a Google review link.",
+          );
+          check(
+            !data.playlist || !!spotifyPlaylistId(data.playlist),
+            "Enter a public Spotify playlist URL.",
           );
           await c.query("update config set profile=$1", [data]);
           break;

@@ -505,6 +505,7 @@ export default function Desk() {
             "reviews",
             "policy",
             "privacy",
+            "playlist",
           ].map((f, i) => (
             <div key={f}>
               {field(
@@ -518,13 +519,14 @@ export default function Desk() {
                   "Verified Google reviews URL",
                   "Booking and cancellation policy",
                   "Privacy policy",
+                  "Spotify Punjabi playlist URL (optional)",
                 ][i],
                 data.profile,
-                i > 5
+                i === 6 || i === 7
                   ? "textarea"
                   : i === 3
                     ? "email"
-                    : i === 5
+                    : i === 5 || i === 8
                       ? "url"
                       : "text",
               )}

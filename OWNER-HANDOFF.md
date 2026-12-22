@@ -16,3 +16,7 @@ In the owner dashboard, confirm services, prices, durations, participating staff
 - Use a persistent production database with backups. Do not reuse the disposable test database. Confirm hosting and notification costs with the owner before committing.
 - Set the exact public origin and production secrets through the host. Configure notification providers only after the owner approves the sender and destinations. Test delivery with controlled test contacts. See README for deployment and environment settings.
 - Verify a real phone and a desktop at the production URL. Check availability without consuming an actual appointment, owner access, and rollback readiness. Share public launch and login instructions separately.
+
+## Music on the website
+
+Visitors can open Punjabi Playlist to pick tracks in the official Spotify player. It is off by default and stops when the player closes. In the Studio profile, replace the default selection with a public Spotify playlist curated for the shop. Preview the tracks for clean lyrics and confirm the provider is appropriate for your website. The embed is not permission to play music on the shop premises.

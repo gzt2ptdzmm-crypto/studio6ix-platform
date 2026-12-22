@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,8 +11,9 @@ import {
   X,
   Camera as Instagram,
   Maximize2,
-  Mouse,
+  Music2,
 } from "lucide-react";
+import { defaultPlaylist, spotifyPlaylistId } from "./music";
 import Booking, { Options } from "./Booking";
 import { api, Data, Row, Modal, policy, privacy } from "./shared";
 const World = dynamic(() => import("./World"), { ssr: false });
@@ -34,55 +35,44 @@ const nav = [
   "Booking",
   "Contact",
 ];
-function Sound() {
-  const ctx = useRef<AudioContext | null>(null),
-    [on, set] = useState(false);
-  useEffect(
-    () => () => {
-      ctx.current?.close();
-    },
-    [],
-  );
-  function toggle() {
-    if (!ctx.current) {
-      const c = (ctx.current = new AudioContext());
-      const master = c.createGain();
-      master.gain.value = 0.034;
-      master.connect(c.destination);
-      for (const [i, hz] of [
-        55, 82.41, 110, 164.81, 220.5, 246.94, 329.63,
-      ].entries()) {
-        const tone = c.createOscillator(),
-          gain = c.createGain(),
-          lfo = c.createOscillator(),
-          depth = c.createGain();
-        tone.frequency.value = hz;
-        gain.gain.value = 0.48;
-        depth.gain.value = 0.44;
-        lfo.frequency.value = 0.041 + i * 0.018;
-        lfo.connect(depth).connect(gain.gain);
-        tone.connect(gain).connect(master);
-        tone.start();
-        lfo.start();
-      }
-    }
-    if (on) ctx.current.suspend();
-    else ctx.current.resume();
-    set(!on);
-  }
+function Sound({ playlist }: { playlist?: string }) {
+  const [open, setOpen] = useState(false);
+  const id = spotifyPlaylistId(playlist) ?? defaultPlaylist;
   return (
-    <button
-      className={"sound " + (on ? "playing" : "")}
-      onClick={toggle}
-      aria-pressed={on}
-    >
-      <span>
-        {[6, 14, 22, 10, 17, 8, 4].map((h, i) => (
-          <i key={i} style={{ height: h, animationDelay: i * 0.13 + "s" }} />
-        ))}
-      </span>
-      Sound {on ? "on" : "off"}
-    </button>
+    <>
+      <button
+        className="sound"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+      >
+        <Music2 size={19} aria-hidden="true" /> Punjabi playlist
+      </button>
+      {open && (
+        <Modal close={() => setOpen(false)}>
+          <article className="music-player">
+            <div className="kicker">Studio playlist</div>
+            <h3>Punjabi music</h3>
+            <p>Pick a track below, or open the full playlist in Spotify.</p>
+            <iframe
+              title="Punjabi music playlist on Spotify"
+              src={`https://open.spotify.com/embed/playlist/${id}`}
+              allow="encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              width="100%"
+              height="352"
+            />
+            <a
+              className="textlink"
+              href={`https://open.spotify.com/playlist/${id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in Spotify <ArrowUpRight size={15} />
+            </a>
+          </article>
+        </Modal>
+      )}
+    </>
   );
 }
 function Portfolio({ works }: { works: Row[] }) {
@@ -212,6 +202,7 @@ export default function Home() {
     };
   }, []);
   const p = data?.profile || {};
+  const contactEmail = p.email || "studio6barbershop@gmail.com";
   const social = p.instagram && (
     <a
       className="textlink"
@@ -234,7 +225,7 @@ export default function Home() {
   );
   const cta = (
     <button className="gold" onClick={() => open()}>
-      Book your chair <ArrowUpRight size={20} />
+      Book an appointment <ArrowUpRight size={20} />
     </button>
   );
   return (
@@ -284,13 +275,13 @@ export default function Home() {
           <h1>
             STUDIO <em>6IX</em>
           </h1>
-          <div className="tag">
-            Barbering <b>·</b> Style <b>·</b> Precision
-          </div>
+          <p className="hero-description">
+            Choose your cut, see available times, and book your chair online.
+          </p>
           <div className="actions">
             {cta}
-            <a className="outline" href="#studio">
-              Explore the studio <ChevronDown size={17} />
+            <a className="outline" href="#services">
+              Services & prices <ChevronDown size={17} />
             </a>
           </div>
         </div>
@@ -302,9 +293,9 @@ export default function Home() {
             Take a seat<em>.</em>
           </h2>
           <p>
-            From the first consultation to the final line-up, your time in the
-            chair is yours. Choose a cut, shape your beard or bring the kids
-            along.
+            Pick a service and a time that suits you. Bring a reference photo if
+            you have one, and talk through the cut with your barber before you
+            get started.
           </p>
           <a className="textlink" href="#services">
             Explore services <ArrowRight size={18} />
@@ -353,11 +344,11 @@ export default function Home() {
             In the details<em>.</em>
           </h2>
           <p>
-            A seamless fade. A clean neckline. A precise beard contour. Explore
-            the tools behind the finish.
+            Not sure what to book? Check the service list for the price and
+            length of each appointment, then choose what you need.
           </p>
-          <a href="#work" className="textlink">
-            Our work <ArrowRight />
+          <a href="#services" className="textlink">
+            See services <ArrowRight />
           </a>
         </div>
       </section>
@@ -400,6 +391,10 @@ export default function Home() {
             <br />
             is waiting<em>.</em>
           </h2>
+          <p>
+            Pick a service and an available time. If your plans change, use the
+            private link on your confirmation to reschedule or cancel.
+          </p>
           {cta}
         </div>
       </section>
@@ -426,11 +421,9 @@ export default function Home() {
               {p.phone}
             </a>
           )}
-          {p.email && (
-            <a className="textlink" href={"mailto:" + p.email}>
-              {p.email}
-            </a>
-          )}
+          <a className="textlink" href={"mailto:" + contactEmail}>
+            {contactEmail}
+          </a>
           {social}
           {data?.barbers.map(
             (b) =>
@@ -476,31 +469,8 @@ export default function Home() {
         </div>
       </footer>
       {active < 6 && (
-        <aside>
-          <Sound />
-          <a className="scroll" href={"#" + chapters[active + 1]}>
-            <Mouse size={21} strokeWidth={1.35} />
-            Scroll to explore
-          </a>
-          <div className="steps">
-            <span>
-              0{active + 1} <i /> <small>06</small>
-            </span>
-            <a
-              className="circle"
-              href={"#" + chapters[(active + 5) % 6]}
-              aria-label="Previous scene"
-            >
-              <ArrowLeft size={18} />
-            </a>
-            <a
-              className="circle"
-              href={"#" + chapters[(active + 1) % 6]}
-              aria-label="Next scene"
-            >
-              <ArrowRight size={18} />
-            </a>
-          </div>
+        <aside className="music-dock">
+          <Sound playlist={p.playlist} />
         </aside>
       )}
       {booking && (

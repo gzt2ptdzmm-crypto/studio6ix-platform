@@ -948,3 +948,29 @@ blockquote {
   padding: 4px 14px;
   color: var(--gold);
 }
+
+.hero-description {
+  max-width: 32ch;
+  margin: 0;
+  font-size: clamp(15px, 1.35vw, 19px);
+  font-weight: 650;
+  line-height: 1.48;
+  color: #3b3027;
+}
+.music-dock .sound {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fbf6ed;
+}
+.music-player iframe {
+  border: 0;
+  border-radius: 12px;
+  display: block;
+}
+@media (max-width: 759px) {
+  .hero-description {
+    margin-inline: auto;
+    font-size: 14px;
+  }
+}
