@@ -1083,3 +1083,10 @@ header .mark {
   background: #33271d;
 }
 .tool-picker button:focus-visible { outline: 2px solid #94704b; outline-offset: 2px; }
+
+.public-price {gap:10px;}
+.public-price>div {font-weight:750;flex:1;min-width:0;}
+.public-price small {display:block;margin-top:4px;}
+.public-price .textlink {margin:0;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;}
+.source-note {font-size:12px!important;line-height:1.55!important;max-width:42ch;}
+@media(max-width:480px){.public-price {padding:12px 0;font-size:14px;}.public-price .textlink{letter-spacing:.04em;}}

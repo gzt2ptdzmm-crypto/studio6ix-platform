@@ -1,7 +1,8 @@
 import pg from "pg";
+import { databaseConfig } from "./db-config.mjs";
 import { readFile } from "node:fs/promises";
 if (!process.env.DATABASE_URL) process.loadEnvFile(".env.local");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client(databaseConfig());
 await client.connect();
 try {
   await client.query(

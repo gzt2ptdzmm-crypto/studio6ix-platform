@@ -1,0 +1,59 @@
+# Deployment TEMPLATE only. Do not submit until the Studio 6IX team owns
+# the Toronto PostgreSQL cluster and secret values are set securely.
+# Enable the app VPC connection matching the cluster before using DATABASE_PRIVATE_URL.
+name: studio6ix
+region: tor
+services:
+  - name: web
+    git:
+      repo_clone_url: https://github.com/gzt2ptdzmm-crypto/studio6ix-platform.git
+      branch: production/owner-platform
+    dockerfile_path: Dockerfile
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 30
+      period_seconds: 15
+      timeout_seconds: 5
+      failure_threshold: 4
+    envs:
+      - key: SITE_URL
+        scope: RUN_TIME
+        value: ${APP_URL}
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${studio-db.DATABASE_PRIVATE_URL}
+        type: SECRET
+      - key: DATABASE_CA_CERT
+        scope: RUN_TIME
+        value: ${studio-db.CA_CERT}
+      # OWNER_PASSWORD and SIGNING_KEY must be entered as two independent
+      # encrypted RUN_TIME variables in the DigitalOcean dashboard.
+      - key: ALLOW_LOCAL
+        scope: RUN_TIME
+        value: "false"
+      - key: NATIVE_BOOKINGS_ENABLED
+        scope: RUN_TIME
+        value: "false"
+      - key: NEXT_PUBLIC_NATIVE_BOOKINGS
+        scope: RUN_AND_BUILD_TIME
+        value: "false"
+      - key: NEXT_PUBLIC_STAGING
+        scope: RUN_AND_BUILD_TIME
+        value: "false"
+      - key: NEXT_PUBLIC_INDEX_SITE
+        scope: BUILD_TIME
+        value: "false"
+      # After verified custom HTTPS domain: define NEXT_PUBLIC_SITE_ORIGIN
+      # as the primary custom HTTPS origin and set NEXT_PUBLIC_INDEX_SITE
+      # to true, then rebuild. Keep SITE_URL equal to the primary origin.
+databases:
+  - name: studio-db
+    engine: PG
+    version: "17"
+    production: true
+    cluster_name: studio6ix-db
+    db_name: defaultdb
+    db_user: doadmin

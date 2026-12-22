@@ -15,3 +15,23 @@ The portable Dockerfile builds Next.js on Node 24 and starts the server after an
 ## Handover
 
 Provide the owner with registrar and hosting billing/control, repository ownership or approved collaboration, admin login via secure handoff, database backup policy, and the steps for renewals, updating content and transferring hosts. Do not share credentials in commits, scripts, logs, or public docs.
+
+## DigitalOcean launch checklist (approved provider; account access pending)
+
+The shop's owner should control the DigitalOcean team, billing, account recovery and two-factor authentication. Start with Toronto App Platform region `tor`: one 1 GiB App Platform container (`apps-s-1vcpu-1gb`, advertised US$12/month) and a new managed PostgreSQL 17 Standard single node in Toronto (`tor1`, advertised from approximately US$15/month). Confirm the exact checkout total, taxes, storage and egress in the owner account. No subscription or paid resource was started by preparing this file. Do not reuse the preview database or its credentials.
+
+1. Create a fresh dedicated PostgreSQL cluster and test restore/backups. Attach the app to the database over the trusted private network if supported; verify TLS and trusted sources. Confirm `btree_gist` migrations run and the app can authenticate.
+2. Use the selected production branch and root Dockerfile. See `.do/app.example.yaml` for a draft App Platform configuration (not a ready-to-submit spec). Enter independently generated owner/signing credentials as encrypted runtime settings. Set SITE_URL to the exact current HTTPS origin. Verify real customer booking stays on Booksy; native endpoints must refuse operations. Do not store secrets in the YAML or repository.
+3. Initial app-provider URL stays out of search. Verify the site, mobile/reduced-motion behavior, /health, owner sign-in and Booksy redirect. After DNS and TLS work on the actual shop domain, configure `NEXT_PUBLIC_SITE_ORIGIN` to the primary HTTPS domain and `NEXT_PUBLIC_INDEX_SITE=true` **at build time**, with `NEXT_PUBLIC_STAGING=false`. Rebuild. Keep SITE_URL matched to the primary origin. Verify canonical tag, JSON-LD, robots and sitemap; the owner dashboard, health check and API are noindex. The secondary www/non-www hostname should redirect to the primary.
+4. Customer confirmation remains Booksy-managed. Ask the owner for the official widget code via **Booksy Biz → Settings → Online Booking → Your Website**. Verify booking approval/confirmation/reminder settings in Booksy Biz using an authorized account; never book a real slot as a test without the owner's approval.
+5. Confirm the real opening status and postal code with the owner (Google Maps and Booksy disagree). Public prices and regular hours are attributed to the Booksy listing; availability must be confirmed there. Verify contact phone, shop email, holiday hours and all published photos.
+6. After custom domain verification, update the existing Google Business Profile Website field with the primary custom URL and keep the appointment link pointed at Booksy. Submit the sitemap in the owner's Search Console property. Do not change the existing “Temporarily closed” status without explicit owner confirmation.
+7. Owner handoff: registrar and auto-renewal, billing, recovery, secure admin password delivery, source repository ownership or collaboration, backup restore instructions, updating photos and business profile, Booksy Biz calendar and staff permissions. Enable alerts for uptime/backup failures and decide who maintains the website.
+
+References: 
+- [DigitalOcean App Platform pricing](https://docs.digitalocean.com/products/app-platform/details/pricing/)
+- [DigitalOcean App spec](https://docs.digitalocean.com/products/app-platform/reference/app-spec/)
+- [DigitalOcean PostgreSQL pricing](https://www.digitalocean.com/pricing/managed-databases)
+- [Booksy widget setup](https://support.booksy.com/hc/en-gb/articles/23480739244434-How-to-add-a-booking-widget-to-my-website-WordPress-Joomla-and-other-CMS-Platforms)
+
+Run `node scripts/verify-public-launch.mjs https://YOUR-VERIFIED-APP-ORIGIN` after deploying; it checks public page, Booksy forwarding, native endpoint refusal, 3D asset, private admin header and database health without creating an appointment. Set `VERIFY_INDEXABLE=true` only after the custom domain and SEO configuration are live. Do not use the example domain in a real deployment until registration and DNS are verified. For a local smoke test without a database only, `VERIFY_SKIP_HEALTH=true` skips the health assertion; never skip it for production.

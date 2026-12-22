@@ -1,4 +1,5 @@
 import { Pool, PoolClient } from "pg";
+import { databaseConfig } from "../scripts/db-config.mjs";
 import { DateTime } from "luxon";
 import { createHmac, timingSafeEqual } from "node:crypto";
 export const env = process.env,
@@ -9,7 +10,7 @@ export const siteUrl = (env.SITE_URL || env.RENDER_EXTERNAL_URL || "").replace(
 );
 const shared = globalThis as typeof globalThis & { sixPool?: Pool };
 export const pool = (shared.sixPool ??= new Pool({
-  connectionString: env.DATABASE_URL,
+  ...databaseConfig(env),
   options: "-c search_path=six,public",
   max: 8,
   connectionTimeoutMillis: 5000,

@@ -1,3 +1,4 @@
+import { RequestBoundaryError, nativeOnlyPaths, checkDeclaredLength, boundedBody } from "../../../lib/request-boundary";
 import { spotifyPlaylistId } from "../../music";
 import { NextRequest, NextResponse, after } from "next/server";
 import sharp from "sharp";
@@ -33,7 +34,7 @@ const nativeEnabled = () =>
 const isOwner = (req: NextRequest) =>
   validSession(req.cookies.get("six_session")?.value);
 function fail(e: any) {
-  if (e instanceof Problem) return json({ error: e.message }, e.status);
+  if (e instanceof Problem || e instanceof RequestBoundaryError) return json({ error: e.message }, e.status);
   if (e.code === "23P01")
     return json({ error: "This time was just booked." }, 409);
   if (/^22|^23/.test(e.code))
@@ -86,13 +87,17 @@ export async function GET(req: NextRequest) {
           .map((d) => d.toFormat("HH:mm")),
       });
     }
-    if (path === "studio") return json(await catalog(pool));
+    if (path === "studio") {
+      const data = await catalog(pool);
+      return json(nativeEnabled() ? data : {...data,services:[],barbers:[],hours:[]});
+    }
     check(isOwner(req), "Sign in required.", 401);
-    const list = (
+    if (nativeOnlyPaths.has(path)) check(nativeEnabled(), "Booksy is the live calendar. Book through Booksy.",409);
+    const list = nativeEnabled() ? (
       await pool.query(
         "select ref,barber,service,title,price,minutes,starts,ends,name,email,phone,notes,status,version from bookings order by starts desc",
       )
-    ).rows;
+    ).rows : [];
     if (path === "export") {
       const fields = [
         "ref",
@@ -139,12 +144,12 @@ export async function GET(req: NextRequest) {
     return json({
       ...(await catalog(pool, true)),
       list,
-      blocks: (await pool.query("select * from blocks order by starts")).rows,
-      failures: (
+      blocks: nativeEnabled() ? (await pool.query("select * from blocks order by starts")).rows : [],
+      failures: nativeEnabled() ? (
         await pool.query(
           "select j.* from jobs j join bookings b on b.ref=j.ref and b.version=j.version where error is not null and sent is null order by id desc",
         )
-      ).rows,
+      ).rows : [],
     });
   } catch (e) {
     return fail(e);
@@ -177,18 +182,14 @@ export async function POST(req: NextRequest) {
       "Unrecognized origin.",
       403,
     );
-    if (["book", "move", "slots"].includes(path))
+    if (nativeOnlyPaths.has(path))
       check(
         nativeEnabled(),
         "Booksy is the live calendar. Book through Booksy.",
         409,
       );
-    check(
-      Number(req.headers.get("content-length")) <
-        (owner && path === "upload" ? 12500000 : 16000),
-      "Request too large.",
-      413,
-    );
+    const bodyLimit = owner && path === "upload" ? 12_500_000 : 16_000;
+    checkDeclaredLength(req,bodyLimit);
     const ip =
       req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
     const type = path === "login" ? "login" : path === "book" ? "book" : "api";
@@ -204,9 +205,23 @@ export async function POST(req: NextRequest) {
       "Too many requests. Try again in five minutes.",
       429,
     );
+    if (type === "login") {
+      // Defense-in-depth: a global budget prevents spoofed proxy IP headers
+      // from bypassing the per-client password-attempt limit.
+      const aggregate = (await pool.query(
+        `insert into rate values($1,1,now()+interval '5 minutes') on conflict(key) do update set hits=case when rate.expires<now() then 1 else rate.hits+1 end,expires=case when rate.expires<now() then excluded.expires else rate.expires end returning hits`,
+        [sign("studio-owner-login-global")],
+      )).rows[0];
+      check(aggregate.hits <= 40, "Too many sign-in attempts. Try again in five minutes.", 429);
+    }
+    const contentType = req.headers.get("content-type") || "";
+    const bytes = await boundedBody(req,bodyLimit);
     if (owner && path === "upload") {
-      const data = await req.formData(),
-        before = data.get("before") as File;
+      check(/^multipart\/form-data(?:\s*;|$)/i.test(contentType), "Choose a supported photo.");
+      let data: FormData;
+      try { data = await new Response(bytes,{headers:{"Content-Type":contentType}}).formData(); }
+      catch { throw new Problem("Malformed photo upload."); }
+      const before = data.get("before") as File;
       await pool.query(
         "insert into works(title,photo,before) values($1,$2,$3)",
         [
@@ -217,8 +232,10 @@ export async function POST(req: NextRequest) {
       );
       return json({ ok: true });
     }
-    check(req.headers.get("content-type")?.startsWith("application/json"));
-    const b = await req.json();
+    check(/^application\/json(?:\s*;|$)/i.test(contentType));
+    let b: any;
+    try { b=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)); }
+    catch { throw new Problem("Malformed JSON."); }
     check(b && typeof b === "object");
     if (["login", "logout"].includes(path)) {
       const login = path === "login";

@@ -64,7 +64,7 @@ export default function Desk() {
   const [data, set] = useState<Data>(),
     [login, auth] = useState(false),
     [message, note] = useState(""),
-    [tab, section] = useState(0),
+    [tab, section] = useState(nativeBookingEnabled ? 0 : 7),
     [booking, book] = useState<Options>(),
     [query, filter] = useState(""),
     [mode, view] = useState<"day" | "week" | "month">("day"),
@@ -280,7 +280,7 @@ export default function Desk() {
         </div>
       )}
       <div className="tabs" aria-label="Dashboard sections">
-        {tabs.map((x, i) => (
+        {tabs.map((x, i) => nativeBookingEnabled || [6,7,9].includes(i) ? (
           <button
             className={i === tab ? "current" : ""}
             aria-pressed={i === tab}
@@ -293,7 +293,7 @@ export default function Desk() {
           >
             {x}
           </button>
-        ))}
+        ) : null)}
       </div>
       {msg}
       <h3>{tabs[tab]}</h3>
