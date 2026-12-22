@@ -1,7 +1,7 @@
 # Studio 6IX
 
-The X carries a folding razor in negative space. The full wordmark has outlined lettering and needs no font files. Keep the original proportions and allow at least the height of the word STUDIO on all sides.
+The updated Studio 6IX wordmark incorporates Toronto's CN Tower as the I. The full wordmark uses outlined lettering and needs no font files. Keep the original proportions and allow breathing room around the mark.
 
-Use the champagne gold version (#E3C183) on near black (#0B0B0A), the black version on light stock and white for single-colour dark applications. The PNG wordmarks have transparent backgrounds at 3200 pixels wide. The SVG versions scale for print. Use Razor-X for avatars, browser tabs and spaces narrower than 72 pixels.
+Use the champagne gold version (#E3C183) on dark surfaces, the ink version (#25211D) on off-white stock, and white for single-colour dark applications. The PNG wordmarks have transparent backgrounds at 3200 pixels wide. The SVG versions scale for print. Use CN-Tower for avatars and browser tabs.
 
-The proposed design was developed with an AI concept and custom vector drawing. Trademark clearance remains with the studio.
+The artwork is a custom vector interpretation of the shop's existing CN Tower identity. Final brand approval remains with the studio.

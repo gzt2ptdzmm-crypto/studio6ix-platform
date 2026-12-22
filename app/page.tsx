@@ -306,6 +306,13 @@ export default function Home() {
               <a className="textlink" href={studioBooksy}>
                 View real services & pricing <ArrowUpRight size={18} />
               </a>
+              <div className="tool-picker" aria-label="Explore the barber tools">
+                {([{value:0,label:"Trimmer"},{value:2,label:"Ustra"},{value:3,label:"Scissors"}]).map(({value,label}) => (
+                  <button key={value} type="button" aria-pressed={tool === value} onClick={() => select(value)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <>

@@ -1059,3 +1059,27 @@ header .mark {
   font-size: 11px;
   letter-spacing: 0.03em;
 }
+
+/* Tool selection stays interactive even when Booksy owns the live service menu. */
+.tool-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  max-width: 100%;
+}
+.tool-picker button {
+  border: 1px solid rgba(77, 56, 33, .25);
+  border-radius: 99px;
+  padding: 9px 15px;
+  color: #33271d;
+  background: rgba(255, 255, 255, .62);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+.tool-picker button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #33271d;
+  background: #33271d;
+}
+.tool-picker button:focus-visible { outline: 2px solid #94704b; outline-offset: 2px; }
